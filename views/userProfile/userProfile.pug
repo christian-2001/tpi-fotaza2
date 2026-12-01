@@ -1,5 +1,6 @@
 extends ../layout.pug 
 include ../mixins/userProfile/userProfilePosts
+include ../mixins/userProfile/listaInteres
 
 block metadata
     script.
@@ -306,29 +307,12 @@ block content
                                                                 img(src=n.notificaciones.img_path, alt="imgEvento" class="w-full h-full object-cover")
 
                 else if sección == "interesados"
-                    if interesados.length === 0
-                        p(class="text-center text-[2rem] my-5 font-medium") Todavía nadie mostró interés en tus imágenes
-                    else
-                        div(class="mx-[18%]")
-                            .interesados(class="bg-indigo-100 px-5 pb-5 mt-5 rounded-xl")
-                                div(class="flex justify-center")
-                                    p(class="font-semibold text-3xl mt-3 mb-4 px-6 py-1 text-indigo-800 w-fit") Listado de interesados
+                    div(class="mx-[18%]")
+                        div(class="flex flex-col mt-5 gap-8")
+                            //- LISTADO DE INTERESADOS
+                            +listaInteresados(interesados, mis_intereses, esAutor_interes)
+                            
+                            //- LISTADO DE MIS INTERESES
+                            +listaIntereses(interesados, mis_intereses, esAutor_interes)
 
-                                #list_interesados(class="flex flex-col gap-5")
-                                    each i in interesados
-                                        - const activo = i.estado === "activo"
-                                        article(data-id-interes=i.id_interes class="flex flex-row gap-4 p-4 bg-white border-2 border-indigo-300 rounded-xl")
-                                            img(src=i.Imagen.img_path, alt=i.Imagen.nombre_img, class="w-36 object-cover rounded-lg")
-
-                                            div(class="flex-1 text-left space-y-1")
-                                                a(href=`/usuarioPerfil/${i.interesado.id_usuario}/posts` class="text-xl font-bold hover:text-indigo-700 hover:underline")= i.interesado.nombre_usuario
-                                                p(class="text-sm text-gray-600") #{i.interesado.cant_seguidores} seguidores · #{i.interesado.cant_seguidos} seguidos
-                                                p(class="text-sm text-gray-600") Fecha registrada del interes: #{new Date(i.fecha_interes).toLocaleDateString("es-AR", { day: "numeric", month: "long", year: "numeric" })}
-                                                p(class="text-sm pt-2") #[span(class="font-semibold") Imagen:] #{i.Imagen.nombre_img}
-                                                p(class="text-sm") #[span(class="font-semibold") Publicación:] #{i.Imagen.Publicacion.titulo}
-
-                                            div(class="flex md:flex-col items-center md:items-end justify-between gap-3")
-                                                span(class="px-3 py-1 rounded-full text-sm font-bold " + (activo ? "bg-green-100 text-green-800" : "bg-red-200 text-red-600"))= activo ? "Activo" : "Retirado"
-                                                a(href=`` class="px-4 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700") Abrir chat 
-                                                                                  
     script(src="/script/userProfile/userProfile.js" defer) 

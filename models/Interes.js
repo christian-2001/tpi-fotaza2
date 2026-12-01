@@ -49,6 +49,11 @@ Interes.init(
         estado: {
             type: DataTypes.STRING,
             defaultValue: "activo"
+        },
+
+        estado_acuerdo: {
+            type: DataTypes.STRING,
+            defaultValue: "pendiente"
         }
     },
 

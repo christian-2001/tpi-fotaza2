@@ -10,6 +10,7 @@ import postRoutes from "./routes/postRoutes/postRoutes.js"
 import UserPostRoutes from "./routes/UserPostRoutes/UserPostRoutes.js"
 import imageRoutes from "./routes/imageRoutes.js"
 import notificacionesRoutes from "./routes/notificacionesRoutes.js"
+import chatRoutes from "./routes/chatRoutes.js"
 import { authUserHome, esValidador } from "./middleware/auth.js";
 import { db_conexion } from "./models/index.js";
 
@@ -51,6 +52,8 @@ app.use("/subirPost", authUserHome, postRoutes)
 app.use("/post", authUserHome, UserPostRoutes)
 
 app.use("/imagen", authUserHome, imageRoutes)
+
+app.use("/chat", authUserHome, chatRoutes)
 
 app.use("/notificaciones", authUserHome, notificacionesRoutes)
 

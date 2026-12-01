@@ -15,6 +15,7 @@ import { DenunciaPublicacion } from "../../models/DenunciaPublicacion.js"
 import { DenunciaComentario } from "../../models/DenunciaComentario.js"
 import { Notificacion } from "../../models/Notificacion.js"
 import { Interes } from "../../models/Interes.js"
+import { Chat } from "../../models/Chat.js"
 import { Motivo } from "../../models/Motivo.js"
 
 
@@ -33,6 +34,7 @@ export async function mostrarPerfilUsuario(req, res) {
     let postsColeccion
     let idsComentariosVistos = new Set()
     let displayComentarios = []
+    let esAutor_interes = false
 
     if (!req.user) {
         return res.redirect("/login");
@@ -89,7 +91,13 @@ export async function mostrarPerfilUsuario(req, res) {
         })
 
         const notificaciones = await getNotificaciones(usuarioPerfil.id_usuario)
-        const interesados = await getInteresados(usuarioPerfil.id_usuario)
+        const interes = await getInteres()
+
+        const interesados = interes.filter(i => i.id_autor === req.user.id_usuario)
+
+        const mis_intereses = interes.filter(i => i.id_interesado === req.user.id_usuario)
+
+        esAutor_interes = interes.some(i => i.id_autor === req.user.id_usuario)
 
         //EXTRAER NOTIFICACIONES NUEVAS/NO LEIDAS DEL ARRAY GENERAL DE NOTIFICACIONES
         const notificacionesNuevas = notificaciones.filter(n => !n.notificacion_leida)
@@ -191,6 +199,8 @@ export async function mostrarPerfilUsuario(req, res) {
             displayComentarios,
             comentariosDenunciados,
             interesados,
+            mis_intereses,
+            esAutor_interes,
             notificaciones,
             notificacionesNuevas,
             notificacionesLeidas
@@ -697,12 +707,8 @@ async function getNotificaciones(_idUsuario){
     return result 
 }
 
-async function getInteresados(_idUsuario){
+async function getInteres(){
     const result = await Interes.findAll({
-
-        where: {
-            id_autor: _idUsuario
-        },
 
         include: [
             { 
@@ -720,6 +726,11 @@ async function getInteresados(_idUsuario){
             { 
                 model: Usuario, 
                 as: "interesado", 
+                attributes: ["id_usuario", "nombre_usuario", "cant_publicaciones", "cant_seguidores", "cant_seguidos"] 
+            },
+            {
+                model: Usuario, 
+                as: "autor", 
                 attributes: ["id_usuario", "nombre_usuario", "cant_publicaciones", "cant_seguidores", "cant_seguidos"] 
             }
         ],

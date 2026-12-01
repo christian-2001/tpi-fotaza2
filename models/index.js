@@ -17,6 +17,8 @@ import { Motivo } from "./Motivo.js";
 import { DenunciaPublicacion } from "./DenunciaPublicacion.js";
 import { DenunciaComentario } from "./DenunciaComentario.js";
 import { Interes } from "./Interes.js";
+import { Chat } from "./Chat.js";
+import { Mensaje } from "./Mensaje.js";
 import { Notificacion } from "./Notificacion.js";
 /*
 ⁡⁢⁢⁢Relacion 1 a 1 con:
@@ -41,6 +43,9 @@ import { Notificacion } from "./Notificacion.js";
 //⁡⁢⁢⁢𝗥𝗲𝗹𝗮𝗰𝗶𝗼𝗻𝗲𝘀 𝟭 𝗮 𝟭⁡
 
 Usuario.hasOne(Favoritos, { foreignKey: "id_usuario"})
+
+Interes.hasOne(Chat, { foreignKey: "id_interes" })
+Chat.belongsTo(Interes, { foreignKey: "id_interes", as: "interes" });
 
 //⁡⁣⁢⁣𝗥𝗲𝗹𝗮𝗰𝗶𝗼𝗻𝗲𝘀 𝟭 𝗮 𝗡⁡
 
@@ -79,6 +84,12 @@ Notificacion.belongsTo(Usuario, { foreignKey: "id_usuario_destinatario", as: "de
 
 Imagen.hasMany(Notificacion, { foreignKey: "id_img_evento", targetKey: "id_img", as: "imagen" })
 Notificacion.belongsTo(Imagen, { foreignKey: "id_img_evento", sourceKey: "id_img", as: "notificaciones" })
+
+Chat.hasMany(Mensaje, { foreignKey: "id_chat" });
+Mensaje.belongsTo(Chat, { foreignKey: "id_chat" });
+
+Usuario.hasMany(Mensaje, { foreignKey: "id_emisor" });
+Mensaje.belongsTo(Usuario, { foreignKey: "id_emisor", as: "emisor" });
 
 //================================================================================
 Publicacion.hasMany(DenunciaPublicacion, { foreignKey: "id_post", as: "DenunciaPublicación"})

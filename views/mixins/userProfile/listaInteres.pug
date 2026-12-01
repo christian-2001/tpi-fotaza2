@@ -1,0 +1,86 @@
+mixin listaInteresados(interesados, mis_intereses, esAutor_interes)
+    .listado_interesados(class="flex-1 flex flex-col justify-center items-center bg-indigo-200 p-5 rounded-xl")
+        p(class="font-semibold text-3xl mb-4 px-6 py-1 text-indigo-800 w-fit") Listado de interesados
+        
+        #lista(class="card_interesado flex flex-col justify-center items-center gap-5")
+            if interesados.length === 0
+                p(class="text-center text-2xl font-medium") Todavía nadie mostró interés en tus imágenes
+            else
+                each i in interesados
+                    - const activo = i.estado === "activo"
+                    - 
+                        const estadoInteres = {
+                            styleActivo: "bg-green-100 text-green-600",
+                            activo: "Activo",
+                            styleEnNegociacion: "bg-orange-100 text-orange-600",
+                            enNegociacion: "En negociación",
+                            styleFinalizado: "bg-red-200 text-red-600",
+                            finalizado: "Finalizado"
+                        }
+                    article(data-id-interes=i.id_interes, class="flex flex-row gap-4 p-4 bg-white border-2 border-indigo-300 rounded-xl w-200")
+                        img(src=i.Imagen.img_path, alt=i.Imagen.nombre_img, class="w-36 object-cover rounded-lg")
+                        
+                        div(class="flex-1 text-left space-y-1")
+                            a(href=`/usuarioPerfil/${i.interesado.id_usuario}/posts`, class="text-xl font-bold hover:text-indigo-700 hover:underline") Interesado: #{i.interesado.nombre_usuario}
+                            p(class="text-sm text-gray-600") #{i.interesado.cant_seguidores} seguidores · #{i.interesado.cant_seguidos} seguidos
+                            p(class="text-sm text-gray-600") Fecha registrada del interes: #{new Date(i.fecha_interes).toLocaleDateString("es-AR", { day: "numeric", month: "long", year: "numeric" })}
+                            p(class="text-sm pt-2") #[span(class="font-semibold") Imagen:] #{i.Imagen.nombre_img}
+                            p(class="text-sm") #[span(class="font-semibold") Publicación:] #{i.Imagen.Publicacion.titulo}
+                        
+                        div(class="flex flex-col items-center items-end justify-between gap-3")
+                            if i.estado === "activo"
+                                span(class="px-3 py-1 rounded-full text-sm font-bold " + estadoInteres.styleActivo )= estadoInteres.activo
+                            else if i.estado === "en_negociacion"
+                                span(class="px-3 py-1 rounded-full text-sm font-bold " + estadoInteres.styleEnNegociacion )= estadoInteres.enNegociacion
+                            else if i.estado === "finalizado"
+                                span(class="px-3 py-1 rounded-full text-sm font-bold " + estadoInteres.styleFinalizado )= estadoInteres.finalizado
+                            
+                            a(href=`/chat/${i.id_interes}` class="px-4 py-2 rounded-lg text-white bg-orange-500/70 hover:bg-orange-600") Abrir chat
+        
+        if interesados.length > 0
+            button(type="button" class="ocultarList mt-5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 rounded-lg text-white cursor-pointer") Ocultar
+
+mixin listaIntereses(interesados, mis_intereses, esAutor_interes)
+    .listado_mis_intereses(class="flex-1 flex flex-col justify-center items-center bg-sky-200 p-5 rounded-xl")
+        p(class="font-semibold text-3xl mb-4 px-6 py-1 text-sky-800 w-fit") Listado de mis intereses
+        
+        #lista(class="card_mi_interes flex flex-col justify-center items-center gap-5")
+            if mis_intereses.length === 0
+                p(class="text-center text-2xl font-medium") Todavía no mostraste interés en ninguna imagen
+            else
+                each i in mis_intereses
+                    - const activo = i.estado === "activo"
+                    - 
+                        const estadoInteres = {
+                            styleActivo: "bg-green-100 text-green-500",
+                            activo: "Activo",
+                            styleEnNegociacion: "bg-orange-100 text-orange-600",
+                            enNegociacion: "En negociación",
+                            styleFinalizado: "bg-red-200 text-red-600",
+                            finalizado: "Finalizado"
+                        }
+                    article(data-id-interes=i.id_interes, class="flex flex-row gap-4 p-4 bg-white border-2 border-indigo-300 rounded-xl w-200")
+                        img(src=i.Imagen.img_path, alt=i.Imagen.nombre_img, class="w-36 object-cover rounded-lg")
+                        
+                        div(class="flex-1 text-left space-y-1")
+                            a(href=`/usuarioPerfil/${i.autor.id_usuario}/posts`, class="text-xl font-bold hover:text-indigo-700 hover:underline") Autor: #{i.autor.nombre_usuario}
+                            p(class="text-sm text-gray-600") #{i.autor.cant_seguidores} seguidores · #{i.autor.cant_seguidos} seguidos
+                            p(class="text-sm text-gray-600") Fecha registrada del interes: #{new Date(i.fecha_interes).toLocaleDateString("es-AR", { day: "numeric", month: "long", year: "numeric" })}
+                            p(class="text-sm pt-2") #[span(class="font-semibold") Imagen:] #{i.Imagen.nombre_img}
+                            p(class="text-sm") #[span(class="font-semibold") Publicación:] #{i.Imagen.Publicacion.titulo}
+                        
+                        div(class="flex flex-col items-center items-end justify-between gap-3")
+                            if i.estado === "activo"
+                                span(class="px-3 py-1 rounded-full text-sm font-bold " + estadoInteres.styleActivo )= estadoInteres.activo
+                            else if i.estado === "en_negociacion"
+                                span(class="px-3 py-1 rounded-full text-sm font-bold " + estadoInteres.styleEnNegociacion )= estadoInteres.enNegociacion
+                            else if i.estado === "finalizado"
+                                span(class="px-3 py-1 rounded-full text-sm font-bold " + estadoInteres.styleFinalizado )= estadoInteres.finalizado
+                            
+                            a(href=`/chat/${i.id_interes}` class="px-4 py-2 rounded-lg text-white bg-orange-500/70 hover:bg-orange-600") Abrir chat
+        
+        if mis_intereses.length > 0
+            button(type="button" class="ocultarList mt-5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 rounded-lg text-white cursor-pointer") Ocultar
+
+
+    

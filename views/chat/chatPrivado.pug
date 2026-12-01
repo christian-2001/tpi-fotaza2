@@ -1,0 +1,96 @@
+extends ../layout.pug 
+
+block metadata
+
+block content
+    body(class="bg-gray-100")
+        .divContent(class="flex-1 flex min-h-screen w-full")
+            input(type="hidden", id=interes.id_interes)
+            .panel(class="flex flex-col border-r border-gray-300 w-[500px]")
+                - const nombreUsuario = esAutor ? interes.interesado.nombre_usuario : interes.autor.nombre_usuario
+                .nombreUsuario(class="border-b border-gray-300 bg-orange-200 p-10 text-xl font-semibold text-center") 
+                    p Chat privado con #{nombreUsuario}
+                
+                .divImagenInteres(class="flex-1 flex flex-col bg-indigo-100 border-b border-gray-300") 
+                    div(class="flex-1 flex flex-col items-center justify-center " + (esAutor ? "gap-5" : "gap-10") + " px-10 py-10 text-2xl text-center")
+                        p(class="text-indigo-900") Imagen de interés
+                        img(src=interes.Imagen.img_path, alt="img_interes" class="object-cover rounded-lg")
+                
+                .estadoInteres(class="flex-1 flex flex-col text-wrap border-b border-gray-300 px-5 py-10 text-xl bg-white w-full")
+                    - const estadoAcuerdo = interes.estado_acuerdo
+                    if esAutor
+                        if (interes.estado === "finalizado")
+                            p(class="text-gray-700 text-center px-20 mt-5 font-semibold") Estado del interés
+                            p(class=(estadoAcuerdo === "acordado" ? "text-green-700 " : "text-red-700 ") + "text-center mt-20 font-semibold")= (estadoAcuerdo === "acordado" ? "Llegaste a un acuerdo con el usuario interesado" : "No hubo acuerdo con el usuario interesado")
+                        else
+                            div(class="flex-1 flex flex-col items-center justify-center gap-10")
+                                p(class="text-gray-700 text-center px-20") Finalize el chat con el interesado marcando el estado final del interés
+                                .botones(class="flex flex-col gap-2 items-center")
+                                    form(action=`/chat/marcarEstadoInteres/acordado/${interes.id_interes}`, method="post" name="formAcordado") 
+                                        label(for="btnAcordado")
+                                        button(type="button" id="btnAcordado" class="bg-green-500 hover:bg-green-600 w-60 py-2 rounded-xl cursor-pointer text-white") Acordado
+                                        
+                                        div(class="confirmarAccion fixed bg-black/50 flex items-center justify-center z-30 inset-0 z-40 hidden")
+                                            div(class="flex justify-center items-center")
+                                                div(class="border bg-white p-6")
+                                                    p(class="text-lg mb-[5px]") ¿Esta seguro? 
+                                                        span(class="font-bold") Esta acción no se puede deshacer!!
+                                                    .botones(class="flex justify-center items-center gap-2 mt-5")
+                                                        label
+                                                            button(type="submit" class="border hover:text-white hover:font-bold hover:bg-green-600 px-2 py-1 cursor-pointer" id="confirmar") Confirmar
+                                                        label
+                                                            button(type="button" class="border hover:text-white hover:font-bold hover:bg-red-600 px-2 py-1 cursor-pointer" id="cancelar") Cancelar
+
+                                    form(action=`/chat/marcarEstadoInteres/descartado/${interes.id_interes}`, method="post" name="formDescartado") 
+                                        label(for="btnDescartado")
+                                        button(type="button" id="btnDescartado" class="bg-red-500 hover:bg-red-700 w-60 py-2 rounded-xl cursor-pointer text-white") Descartado
+                                        
+                                        div(class="confirmarAccion fixed bg-black/50 flex items-center justify-center z-30 inset-0 z-40 hidden")
+                                            div(class="flex justify-center items-center")
+                                                div(class="border bg-white p-6")
+                                                    p(class="text-lg mb-[5px]") ¿Esta seguro? 
+                                                        span(class="font-bold") Esta acción no se puede deshacer!!
+                                                    .botones(class="flex justify-center items-center gap-2 mt-5")
+                                                        label
+                                                            button(type="submit" class="border hover:text-white hover:font-bold hover:bg-green-600 px-2 py-1 cursor-pointer" id="confirmar") Confirmar
+                                                        label
+                                                            button(type="button" class="border hover:text-white hover:font-bold hover:bg-red-600 px-2 py-1 cursor-pointer" id="cancelar") Cancelar
+                    else
+                        if (interes.estado === "finalizado")
+                            p(class="text-gray-700 text-center px-20 mt-5 font-semibold") Estado del interés
+                            p(class=(estadoAcuerdo === "acordado" ? "text-green-700 " : "text-red-700 ") + "text-center mt-20 font-semibold")= (estadoAcuerdo === "acordado" ? "Llegaste a un acuerdo con el autor de la imagen" : "No hubo acuerdo con el autor de la imagen")
+
+                
+                .volverPestaniaAtras(class= (esAutor ? "flex-1" : "my-10") + " flex flex-col justify-center items-center ")
+                    a(href=urlAnterior) 
+                        button(type="button" class="px-4 py-2 rounded-lg text-white bg-orange-500/70 hover:bg-orange-600 cursor-pointer" id="btnVolverPestania") Volver al perfil
+            
+            .chat(class="flex-1 flex-row")
+                .mensajes(class="px-10 py-5 min-h-[50rem] max-h-[50rem] overflow-y-auto scrollbar-thin scrollbar-thumb-orange-600 scrollbar-track-orange-100")
+                    input(type="hidden", id=userSession.id, name="idUsuario")      
+                    each msj in mensajes
+                        div(class="mensajeUsuario flex flex-col my-4 " + (userSession.id === msj.id_emisor ? "items-end" : "items-start"))
+                            input(type="hidden", id=msj.id_mensaje, name="idMensaje")      
+                            .nombreUsuario(class="text-gray-500 ")
+                                p=msj.emisor.nombre_usuario 
+                            .msj(class="max-w-[600px] mt-2 py-2 px-3 bg-orange-200 text-left rounded-xl")
+                                p=msj.contenido
+
+                .inputMensaje(class="border-t border-gray-300 gap-2 py-8")
+                    - const finalizado = interes.estado === "finalizado"
+
+                    form(action=`/chat/enviarMensaje/${chat.id_chat}` method="post" name="form_mensaje" class="flex flex-row justify-center items-center gap-2 max-w-4xl mx-auto")
+                        textarea(
+                            name="mensaje"
+                            required
+                            disabled=finalizado
+                            placeholder=finalizado ? "Este chat fue finalizado" : "Escribir un mensaje"
+                            class="bg-white rounded-xl outline-none w-[40rem] max-h-35 px-4 py-2 border border-gray-400 resize-none overflow-y-auto scrollbar-thin scrollbar-thumb-orange-600 scrollbar-track-orange-100 disabled:bg-gray-100 disabled:text-gray-400 disabled:border-gray-300 disabled:placeholder:text-gray-400 disabled:cursor-not-allowed"
+                        )
+                        button(
+                            type="submit"
+                            disabled=finalizado
+                            class="bg-cyan-600 hover:bg-cyan-700 text-white cursor-pointer px-3 py-1 disabled:bg-cyan-600/50 disabled:hover:bg-cyan-600/50 disabled:text-gray-300 disabled:cursor-not-allowed"
+                        ) Enviar mensaje
+    
+    script(src="/script/chatPrivado/chatPrivado.js" defer) 

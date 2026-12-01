@@ -4,6 +4,8 @@ let post_menu_all2 = document.querySelectorAll(".opciones2") //--> Obtiene todos
 let nombreColección
 let div_notificacionesNuevas = document.querySelector(".notificacionesNuevas") 
 let div_notificacionesLeidas = document.querySelector(".notificacionesLeidas")
+let div_interesados = document.querySelector(".listado_interesados")
+let div_mis_intereses = document.querySelector(".listado_mis_intereses")
 
 if (document.querySelector(".nombreColeccion")) {
     nombreColección = document.querySelector(".nombreColeccion").textContent
@@ -62,6 +64,51 @@ document.addEventListener("DOMContentLoaded", () => {
         })
     }
 })
+
+console.log(div_interesados.querySelectorAll("article").length)
+console.log(div_mis_intereses.querySelectorAll("article").length)
+
+if(div_interesados.querySelectorAll("article").length > 0){
+    const btn_ocultarLista = div_interesados.querySelector('button[type="button"]')
+    
+    btn_ocultarLista.addEventListener("click", () => {
+        const listado = div_interesados.querySelector("#lista")
+
+        if(!listado.classList.contains("hidden")){
+            ocultarLista(btn_ocultarLista, listado)
+        } else {
+            mostrarLista(btn_ocultarLista, listado)
+        }
+    })
+}
+
+if(div_mis_intereses.querySelectorAll("article").length > 0){
+    const btn_ocultarLista = div_mis_intereses.querySelector('button[type="button"]')
+
+    btn_ocultarLista.addEventListener("click", () => {
+        const listado = div_mis_intereses.querySelector("#lista")
+
+        if(!listado.classList.contains("hidden")){
+            ocultarLista(btn_ocultarLista, listado)
+        } else {
+            mostrarLista(btn_ocultarLista, listado)
+        }
+    })
+}
+
+function ocultarLista(btn_ocultarLista, listado){
+    listado.classList.remove("block")
+    listado.classList.add("hidden")
+    btn_ocultarLista.classList.remove("mt-5")
+    btn_ocultarLista.textContent = "Mostrar"
+}
+
+function mostrarLista(btn_ocultarLista, listado){
+    listado.classList.remove("hidden")
+    listado.classList.add("block")
+    btn_ocultarLista.classList.add("mt-5")
+    btn_ocultarLista.textContent = "Ocultar"
+}
 
 //Iterar sobre todas las publicaciones
 for (const p of posts) {
