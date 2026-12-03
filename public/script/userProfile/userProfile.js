@@ -49,7 +49,6 @@ let motivos = [
 
 document.addEventListener("DOMContentLoaded", () => {
     if(div_notificacionesNuevas){
-        console.log("hola")
         const arr_notificacionesNuevas = div_notificacionesNuevas.querySelector("#list_notificacionesNuevas").querySelectorAll("input")
         
         arr_notificacionesNuevas.forEach(async(n) => {

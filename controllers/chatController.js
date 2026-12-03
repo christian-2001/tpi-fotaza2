@@ -212,6 +212,7 @@ export async function marcarEstado(req, res){
     
     const _idInteres = parseInt(req.params.id_interes)
     const _estadoAcuerdo = req.params.estadoAcuerdo
+    const _idUsuarioSesion = req.user.id_usuario
 
     const estadoInteres = await Interes.update(
         { estado: "finalizado", estado_acuerdo: _estadoAcuerdo },

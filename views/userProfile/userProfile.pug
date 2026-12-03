@@ -1,6 +1,7 @@
 extends ../layout.pug 
 include ../mixins/userProfile/userProfilePosts
 include ../mixins/userProfile/listaInteres
+include ../mixins/userProfile/listaNotificaciones
 
 block metadata
     script.
@@ -271,40 +272,29 @@ block content
                     if !notificaciones.length > 0
                         p(class="text-center text-[2rem] my-5 font-medium") No has recibido notificaciones
                     else
-                        div(class="mx-[25%]")
+                        div(class="mx-[18%]")
                             if notificacionesNuevas.length > 0
                                 div(class="flex justify-center")
-                                    .notificacionesNuevas(class="w-full bg-green-200 px-5 pb-5 mt-5 text-center rounded-xl")
-                                        p(class="font-bold text-3xl mt-3 mb-4 text-green-900") Nuevas notificaciones
+                                    .notificacionesNuevas(class="w-full max-w-4xl bg-green-200 pb-5 mt-5 text-center rounded-xl")
+                                        p(class="font-semibold text-3xl mt-3 text-green-900") Nuevas notificaciones
                                         
-                                        #list_notificacionesNuevas(class="flex flex-col gap-8")
+                                        #list_notificacionesNuevas(class="flex flex-col divide-y divide-gray-500")
                                             each n in notificacionesNuevas
                                                 input(type="hidden", id=n.id_notificacion)
-                                                if n.tipo_evento == "Me interesa"
-                                                    div(class="flex justify-center")
-                                                        div(class="grid grid-cols-2 bg-orange-300 border h-45 w-119 rounded-lg")
-                                                            div(class="flex flex-col justify-center gap-3 px-4 py-3 border-r") 
-                                                                p(class="n_texto") #[span(class="font-bold") #{n.creador.nombre_usuario}] mostró interés en la siguiente imagen de tu publicación: #[span(class="font-bold") #{n.notificaciones.Publicacion.titulo}]
-                                                                a(href="" class="n_anchor underline underline-offset-2 hover:text-sky-800" title="Abrir chat con el interesado") Abrir chat con el interesado
-                                                            .imgEvento(class="overflow-hidden")
-                                                                img(src=n.notificaciones.img_path, alt="imgEvento" class="h-full object-cover")
-                                                                
+                                                div(class="py-4 first:pt-0 last:pb-0")
+                                                    div(class="flex justify-center items-center")
+                                                        +listaNotificaciones(n)                                                       
                             
                             if notificacionesLeidas && notificacionesLeidas.length > 0
                                 div(class="flex justify-center")
-                                    .notificacionesLeidas(class="w-full bg-sky-200 px-5 pb-5 mt-5 text-center rounded-xl")
-                                        p(class="font-bold text-3xl mt-3 mb-4 text-sky-900") Notificaciones Leidas
+                                    .notificacionesLeidas(class="w-full max-w-4xl bg-sky-200 pb-5 mt-5 text-center rounded-xl")
+                                        p(class="font-semibold text-3xl mt-3 mb-4 text-sky-900") Notificaciones Leidas
 
-                                        #list_notificacionesLeidas(class="flex flex-col gap-8")
+                                        #list_notificacionesLeidas(class="flex flex-col divide-y divide-gray-500")
                                             each n in notificacionesLeidas
-                                                if n.tipo_evento == "Me interesa"
-                                                    div(class="flex justify-center")
-                                                        div(class="grid grid-cols-2 bg-orange-300 border-2 h-45 w-119 rounded-lg")
-                                                            div(class="flex flex-col justify-center gap-3 px-4 py-3 border-r") 
-                                                                p(class="n_texto") #[span(class="font-bold") #{n.creador.nombre_usuario}] mostró interés en la siguiente imagen de tu publicación: #[span(class="font-bold") #{n.notificaciones.Publicacion.titulo}]
-                                                                a(href="" class="n_anchor underline underline-offset-2 hover:text-sky-800" title="Abrir chat con el interesado") Abrir chat con el interesado
-                                                            .imgEvento(class="overflow-hidden")
-                                                                img(src=n.notificaciones.img_path, alt="imgEvento" class="w-full h-full object-cover")
+                                                div(class="py-4 first:pt-0 last:pb-0") 
+                                                    div(class="flex justify-center items-center")                                    
+                                                        +listaNotificaciones(n)
 
                 else if sección == "interesados"
                     div(class="mx-[18%]")

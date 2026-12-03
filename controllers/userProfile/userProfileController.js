@@ -5,6 +5,7 @@ import { Etiqueta } from "../../models/Etiqueta.js"
 import { Imagen } from "../../models/Imagen.js"
 import { Comentario } from "../../models/Comentario.js"
 import { Seguidores } from "../../models/Seguidores.js"
+import { Valorizacion } from "../../models/Valorizacion.js"
 import { Favoritos } from "../../models/Favoritos.js"
 import { Publicacion_Favoritos } from "../../models/Publicacion_Favoritos.js"
 import { Op } from "sequelize"
@@ -32,6 +33,7 @@ export async function mostrarPerfilUsuario(req, res) {
     let postsUserAuthColecciones
     let postsFavorito
     let postsColeccion
+    let notificaciones
     let idsComentariosVistos = new Set()
     let displayComentarios = []
     let esAutor_interes = false
@@ -91,6 +93,13 @@ export async function mostrarPerfilUsuario(req, res) {
         })
 
         const notificaciones = await getNotificaciones(usuarioPerfil.id_usuario)
+        
+        //EXTRAER NOTIFICACIONES NUEVAS/NO LEIDAS DEL ARRAY GENERAL DE NOTIFICACIONES
+        const notificacionesNuevas = notificaciones.filter(n => !n.notificacion_leida)
+
+        //EXTRAER NOTIFICACIONES LEIDAS DEL ARRAY GENERAL DE NOTIFICACIONES
+        const notificacionesLeidas = notificaciones.filter(n => n.notificacion_leida)
+        
         const interes = await getInteres()
 
         const interesados = interes.filter(i => i.id_autor === req.user.id_usuario)
@@ -98,12 +107,6 @@ export async function mostrarPerfilUsuario(req, res) {
         const mis_intereses = interes.filter(i => i.id_interesado === req.user.id_usuario)
 
         esAutor_interes = interes.some(i => i.id_autor === req.user.id_usuario)
-
-        //EXTRAER NOTIFICACIONES NUEVAS/NO LEIDAS DEL ARRAY GENERAL DE NOTIFICACIONES
-        const notificacionesNuevas = notificaciones.filter(n => !n.notificacion_leida)
-
-        //EXTRAER NOTIFICACIONES LEIDAS DEL ARRAY GENERAL DE NOTIFICACIONES
-        const notificacionesLeidas = notificaciones.filter(n => n.notificacion_leida)
         
         //Ordenar array por id_comentario de forma ascendente
         displayComentarios.sort((a, b) => a.Comentario.id_comentario - b.Comentario.id_comentario)
@@ -211,17 +214,35 @@ export async function mostrarPerfilUsuario(req, res) {
 }
 
 export async function registrarFollow(req, res) {
-    const id_usuarioSession = req.user.id_usuario
+    const id_usuarioSesion = req.user.id_usuario
     const id_usuario = req.params.idUsuarioSeguido
     const sección = req.params.sección
 
     try {
 
         const nuevoSeguidor = await Seguidores.create({
-            id_seguidor: id_usuarioSession,
+            id_seguidor: id_usuarioSesion,
             id_seguido: id_usuario
         })
 
+        const usuarioSesion = await Usuario.findOne({
+            where: {
+                id_usuario: id_usuarioSesion
+            },
+
+            attributes: ["id_usuario", "nombre_usuario"]
+        })
+
+        const _textoNotificacion = `El usuario ${usuarioSesion.nombre_usuario} comenzó a seguirte`
+
+        const seguidorNotificacion = await Notificacion.create({
+            tipo_evento: "nuevo_seguidor",
+            id_usuario_creador: id_usuarioSesion,
+            id_usuario_destinatario: id_usuario,
+            texto_notificacion: _textoNotificacion,
+            id_img_evento: null
+        })
+        
         res.redirect(req.headers.referer || "/")
     } catch (error) {
         res.status(400).send(`Error al guardar seguidor ${error}`)
@@ -229,14 +250,14 @@ export async function registrarFollow(req, res) {
 }
 
 export async function eliminarFollow(req, res) {
-    const id_usuarioSession = req.user.id_usuario
+    const id_usuarioSesion = req.user.id_usuario
     const id_usuario = req.params.idUsuarioSeguido
     const sección = req.params.sección
 
     try {
         const quitarSeguidor = await Seguidores.destroy({
             where: {
-                id_seguidor: id_usuarioSession,
+                id_seguidor: id_usuarioSesion,
                 id_seguido: id_usuario
             }
         })
@@ -683,11 +704,11 @@ async function getNotificaciones(_idUsuario){
         },
 
         include: [
-            { model: Usuario, required: true, as: "creador", attributes: ["id_usuario", "nombre_usuario"]},
-            { model: Usuario, required: true, as: "destinatario", attributes: ["id_usuario", "nombre_usuario"]},
+            { model: Usuario, as: "creador", attributes: ["id_usuario", "nombre_usuario"]},
+            { model: Usuario, as: "destinatario", attributes: ["id_usuario", "nombre_usuario"]},
             { 
                 model: Imagen,
-                attributes: ["id_img", "img_path", "id_post"], 
+                attributes: ["id_img", "nombre_img", "img_path", "id_post"], 
                 as: "notificaciones",
                 include: [
                     { 
@@ -696,6 +717,15 @@ async function getNotificaciones(_idUsuario){
                     }
                 ]
             },
+            {
+                model: Comentario,
+                as: "comentario_notificacion", 
+                attributes: ["id_comentario", "texto", "estado"] 
+            },
+            {
+                model: Valorizacion,
+                as: "valorizacion_notificacion"
+            }
         ],
 
         logging: console.log,

@@ -11,7 +11,7 @@ import { Valorizacion } from "../../models/Valorizacion.js"
 import { getImagenUrl } from "../../utils/cloudinaryHelper.js"
 import { Motivo } from "../../models/Motivo.js"
 import { DenunciaComentario } from "../../models/DenunciaComentario.js"
-
+import { Notificacion } from "../../models/Notificacion.js"
 
 export async function mostrarPost(req, res) {
     const id = req.params.id_post
@@ -189,18 +189,31 @@ export async function mostrarPost(req, res) {
 export async function actualizarImgPost(req, res) {
 
     const id = req.params.id_post
-    let img = Number(req.params.img_index)
+    let img = parseInt(req.params.img_index)
     const id_usuario = req.user.id_usuario
+    let valorizacionNotificacion
+    let _textoNotificacion
 
-    if (Object.hasOwn(req.body, "valorizacion")) {
+    try {
 
-        try {
-            const imgs = await Imagen.findAll({
-                include: [
-                    { model: Publicacion, required: true, where: { id_post: id } },
-                    { model: Valorizacion }
-                ]
-            })
+        const usuarioSesion = await Usuario.findOne({
+            where: {
+                id_usuario: id_usuario
+            },
+
+            attributes: ["id_usuario", "nombre_usuario"]
+        })
+
+        const imgs = await Imagen.findAll({
+            include: [
+                { model: Publicacion, required: true, where: { id_post: id } },
+                { model: Valorizacion }
+            ]
+        })
+
+        if (Object.hasOwn(req.body, "valorizacion")) {
+
+            const puntajeValorizacion = req.body.valorizacion.puntaje
 
             const valorizacionQuery = await Valorizacion.findOne({
                 where: {
@@ -211,16 +224,27 @@ export async function actualizarImgPost(req, res) {
 
             if (!valorizacionQuery) {
 
-                await Valorizacion.create({
+                const nuevaValorizacion = await Valorizacion.create({
                     id_img: req.body.valorizacion.id_img,
                     id_usuario: id_usuario,
-                    puntaje: req.body.valorizacion.puntaje
+                    puntaje: puntajeValorizacion
+                })
+
+                _textoNotificacion = `El usuario ${usuarioSesion.nombre_usuario} calificó la siguiente imagen con ${puntajeValorizacion} estrellas`
+
+                valorizacionNotificacion = await Notificacion.create({
+                    tipo_evento: "valorizacion",
+                    id_usuario_creador: id_usuario,
+                    id_usuario_destinatario: imgs[0].Publicacion.id_usuario,
+                    texto_notificacion: _textoNotificacion,
+                    id_img_evento: req.body.valorizacion.id_img,
+                    id_valorizacion_notificacion: nuevaValorizacion.id
                 })
 
             } else if (valorizacionQuery) {
 
                 const updateValorizacion = await Valorizacion.update(
-                    { puntaje: req.body.valorizacion.puntaje },
+                    { puntaje: puntajeValorizacion },
                     {
                         where: {
                             id_img: req.body.valorizacion.id_img,
@@ -228,6 +252,17 @@ export async function actualizarImgPost(req, res) {
                         }
                     }
                 )
+
+                _textoNotificacion = `El usuario ${usuarioSesion.nombre_usuario} cambió su calificación en la siguiente imagen a ${puntajeValorizacion} estrellas`
+
+                valorizacionNotificacion = await Notificacion.create({
+                    tipo_evento: "valorizacion",
+                    id_usuario_creador: id_usuario,
+                    id_usuario_destinatario: imgs[0].Publicacion.id_usuario,
+                    texto_notificacion: _textoNotificacion,
+                    id_img_evento: imgs[img].id_img,
+                    id_valorizacion_notificacion: req.body.valorizacion.id_img
+                })
 
             }
 
@@ -246,30 +281,39 @@ export async function actualizarImgPost(req, res) {
 
             res.json({ cantValorizaciones: cant, prom_valorizacion: prom_aux })
 
-        } catch (error) {
-            res.status(400).send(`Error en valorizacion ${error}`)
-        }
-
         //Si lo que viene en el cuerpo del request es un comentario, 
-    } else if (Object.hasOwn(req.body, "comentario")) {
+        } else if (Object.hasOwn(req.body, "comentario")) {
 
-        //Guardado del nuevo comentario proveniente del fetch en frontend y nombre del usuario en sesion
+            //Guardado del nuevo comentario proveniente del fetch en frontend y nombre del usuario en sesion
 
-        const comentario_fetch = req.body.comentario.texto
-        const nombreUsuario_session = req.user.nombre_usuario
+            const comentario_fetch = req.body.comentario.texto
+            const nombreUsuario_session = req.user.nombre_usuario
 
-        //Creacion y almacenamiento del nuevo comentario en la bd
-        try {
+            //Creacion y almacenamiento del nuevo comentario en la bd
+            
             const nuevo_comentario = await Comentario.create({
                 texto: comentario_fetch,
                 id_img: req.body.comentario.id_img,
                 id_usuario: id_usuario
             })
+
+            _textoNotificacion = `El usuario ${usuarioSesion.nombre_usuario} dejó su comentario en la siguiente imagen`
+
+            //Creacion de la notificación cuando alguien comenta en una imagen de una publicación
+            const msjNotificacion = await Notificacion.create({
+                tipo_evento: "comentario_img",
+                id_usuario_creador: id_usuario,
+                id_usuario_destinatario: imgs[0].Publicacion.id_usuario,
+                texto_notificacion: _textoNotificacion,
+                id_img_evento: imgs[img].id_img,
+                id_comentario_notificacion: nuevo_comentario.id_comentario
+            })
+
             //Envio de datos con res.json que contiene el nuevo comentario y el nombre del usuario en sesion quien lo comentó
             res.json({ comment_text: nuevo_comentario.texto, nombre_usuario: nombreUsuario_session })
-        } catch (error) {
-            res.status(400).send(`Error al crear comentario ${error}`)
         }
+    } catch (error) {
+        res.status(400).send(`Error al valorizar una imagen o crear y enviar un mensaje a la imagen de la publicacion ${error}`)
     }
 }
 

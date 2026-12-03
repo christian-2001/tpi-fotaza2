@@ -85,6 +85,12 @@ Notificacion.belongsTo(Usuario, { foreignKey: "id_usuario_destinatario", as: "de
 Imagen.hasMany(Notificacion, { foreignKey: "id_img_evento", targetKey: "id_img", as: "imagen" })
 Notificacion.belongsTo(Imagen, { foreignKey: "id_img_evento", sourceKey: "id_img", as: "notificaciones" })
 
+Comentario.hasMany(Notificacion, { foreignKey: "id_comentario_notificacion", targetKey: "id_comentario", as: "comentario" })
+Notificacion.belongsTo(Comentario, { foreignKey: "id_comentario_notificacion", sourceKey: "id_comentario", as: "comentario_notificacion" })
+
+Valorizacion.hasMany(Notificacion, { foreignKey: "id_valorizacion_notificacion", targetKey: "id", as: "valorizacion" })
+Notificacion.belongsTo(Valorizacion, { foreignKey: "id_valorizacion_notificacion", sourceKey: "id", as: "valorizacion_notificacion" })
+
 Chat.hasMany(Mensaje, { foreignKey: "id_chat" });
 Mensaje.belongsTo(Chat, { foreignKey: "id_chat" });
 

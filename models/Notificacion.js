@@ -4,6 +4,7 @@ import { Publicacion } from "./Publicacion.js";
 import { Imagen } from "./Imagen.js";
 import { Usuario } from "./Usuario.js";
 import { Comentario } from "./Comentario.js";
+import { Valorizacion } from "./Valorizacion.js";
 import { Seguidores } from "./Seguidores.js";
 
 export class Notificacion extends Model { }
@@ -43,6 +44,29 @@ Notificacion.init(
                 model: Imagen,
                 key: "id_img"
             }
+        },
+    
+        id_comentario_notificacion: {
+            type: DataTypes.INTEGER,
+            references: {
+                model: Comentario,
+                key: "id_comentario"
+            },
+            allowNull: true
+        },
+
+        id_valorizacion_notificacion: {
+            type: DataTypes.INTEGER,
+            references: {
+                model: Valorizacion,
+                key: "id"
+            },
+            allowNull: true
+        },
+
+        texto_notificacion: {
+            type: DataTypes.STRING,
+            allowNull: false
         },
 
         fecha_notificacion: {

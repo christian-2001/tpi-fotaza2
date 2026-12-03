@@ -16,17 +16,29 @@ import { Notificacion } from "../models/Notificacion.js"
 import { Chat } from "../models/Chat.js"
 
 export async function marcarInteres(req, res){
-    const _idImg  = parseInt(req.params.id_img)
+    const idImg  = parseInt(req.params.id_img)
     const _idUsuario = req.user.id_usuario
     let msj_confirmacion = ""
+    let _textoNotificacion
+    let interesNotificacion
 
     try{ 
 
         await sequelize.transaction(async t => {
 
+            const usuarioSesion = await Usuario.findOne({
+                where: {
+                    id_usuario: _idUsuario
+                },
+
+                attributes: ["id_usuario", "nombre_usuario"],
+
+                transaction: t 
+            })
+
             let id_usuario_post = await Imagen.findOne({
                 where: {
-                    id_img: _idImg           
+                    id_img: idImg           
                 },
                 
                 include: [
@@ -41,7 +53,7 @@ export async function marcarInteres(req, res){
             const interesHallado = await Interes.findOne({
                 where: {
                     [Op.and]: [
-                        { id_img: _idImg },
+                        { id_img: idImg },
                         { id_interesado: _idUsuario }
                     ]
                 },
@@ -53,7 +65,7 @@ export async function marcarInteres(req, res){
 
                 const nuevoInteres = await Interes.create(
                     {  
-                        id_img: _idImg,
+                        id_img: idImg,
                         id_interesado: _idUsuario,
                         id_autor: id_usuario_post
                     },
@@ -69,18 +81,21 @@ export async function marcarInteres(req, res){
                     { transaction: t }
                 )
 
-                const nuevaNotificacion = await Notificacion.create(
+                _textoNotificacion = `El usuario ${usuarioSesion.nombre_usuario} marcó su interés en la siguiente imagen`
+
+                interesNotificacion = await Notificacion.create(
                     {
-                        tipo_evento: "Me interesa",
+                        tipo_evento: "me_interesa",
                         id_usuario_creador: _idUsuario,
                         id_usuario_destinatario: id_usuario_post,
-                        id_img_evento: _idImg
+                        texto_notificacion: _textoNotificacion,
+                        id_img_evento: idImg
                     },
 
-                    { transaction: t }
+                    { transaction: t  }
                 )
                 
-                if(nuevoInteres && nuevoChat && nuevaNotificacion) msj_confirmacion = "Marcaste tu interes en la imagen, se lo notificaremos al autor" 
+                if(nuevoInteres && nuevoChat && interesNotificacion) msj_confirmacion = "Marcaste tu interes en la imagen, se lo notificaremos al autor" 
 
             } else {
                 if(interesHallado.estado === "inactivo"){
@@ -90,17 +105,21 @@ export async function marcarInteres(req, res){
                         { transaction: t }
                     )
 
-                    const nuevaNotificacion2 = await Notificacion.create(
+                    _textoNotificacion = `El usuario ${usuarioSesion.nombre_usuario} marcó su interés en la siguiente imagen`
+
+                    const interesNotificacion2 = await Notificacion.create(
                         {
-                            tipo_evento: "Me interesa",
+                            tipo_evento: "me_interesa",
                             id_usuario_creador: _idUsuario,
                             id_usuario_destinatario: id_usuario_post,
-                            id_img_evento: _idImg
-                        }, 
-                        { transaction: t }
+                            texto_notificacion: _textoNotificacion,
+                            id_img_evento: idImg
+                        },
+
+                        { transaction: t  }
                     )
   
-                    if(estadoInteresActivo && nuevaNotificacion2) msj_confirmacion = "Marcaste tu interes en la imagen, se lo notificaremos al autor"
+                    if(estadoInteresActivo && interesNotificacion2) msj_confirmacion = "Marcaste tu interes en la imagen, se lo notificaremos al autor"
                     
                 } else if (interesHallado.estado === "activo"){
                     
@@ -109,7 +128,21 @@ export async function marcarInteres(req, res){
                         { transaction: t }
                     )
 
-                    if(estadoInteresInactivo) msj_confirmacion = "Retiraste tu interes en la imagen" 
+                    _textoNotificacion = `El usuario ${usuarioSesion.nombre_usuario} ha retirado su interés en la siguiente imagen`
+
+                    const interesNotificacion3 = await Notificacion.create(
+                        {
+                            tipo_evento: "me_interesa",
+                            id_usuario_creador: _idUsuario,
+                            id_usuario_destinatario: id_usuario_post,
+                            texto_notificacion: _textoNotificacion,
+                            id_img_evento: idImg
+                        },
+
+                        { transaction: t  }
+                    )
+
+                    if(estadoInteresInactivo && interesNotificacion3) msj_confirmacion = "Retiraste tu interes en la imagen" 
                 }
             }
         })
@@ -118,5 +151,4 @@ export async function marcarInteres(req, res){
     } catch (error) {
         res.status(400).send(`Error al marcar interes en la imagen ${error}`)
     }
-    
 }
