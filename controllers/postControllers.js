@@ -1,9 +1,9 @@
 import { v2 as cloudinary } from "cloudinary"
-import { Imagen } from "../../models/Imagen.js"
-import { Publicacion } from "../../models/Publicacion.js"
-import { Etiqueta } from "../../models/Etiqueta.js"
-import { Publicacion_Etiqueta } from "../../models/Publicacion_Etiqueta.js"
-import { Imagen_Etiqueta } from "../../models/Imagen_Etiqueta.js"
+import { Imagen } from "../models/Imagen.js"
+import { Publicacion } from "../models/Publicacion.js"
+import { Etiqueta } from "../models/Etiqueta.js"
+import { Publicacion_Etiqueta } from "../models/Publicacion_Etiqueta.js"
+import { Imagen_Etiqueta } from "../models/Imagen_Etiqueta.js"
 
 export function postIndex(req, res) {
     res.render("./post/postForm")

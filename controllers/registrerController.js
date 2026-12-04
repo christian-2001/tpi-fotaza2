@@ -1,8 +1,8 @@
-import { validarFormRegistro } from "../../validations/registrerValidator/registerValidator.js"
-import { validarFormRegistro2 } from "../../validations/registrerValidator/registerValidator2.js"
-import { Persona } from "../../models/Persona.js"
-import { Usuario } from "../../models/Usuario.js"
-import { Favoritos } from "../../models/Favoritos.js"
+import { validarFormRegistro } from "../validations/registrerValidator/registerValidator.js"
+import { validarFormRegistro2 } from "../validations/registrerValidator/registerValidator2.js"
+import { Persona } from "../models/Persona.js"
+import { Usuario } from "../models/Usuario.js"
+import { Favoritos } from "../models/Favoritos.js"
 
 const options_dni = ["DNI", "Libreta Cívica(LC)", "Libreta de Enrolamiento(LE)", "Pasaporte", "Cédula de Identidad(CI)"]
 const options_genre = ["Masculino", "Femenino", "No especificar"]

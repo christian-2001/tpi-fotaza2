@@ -1,10 +1,10 @@
 import express from "express"
-import { pagIndex } from "../../controllers/pagIndex/pagIndex.js"
-import { guardarPost_favoritos, quitarPost_favoritos } from "../../controllers/pagIndex/pagIndex.js"
-import { crearColección, guardar_en_colección, quitar_de_colección } from "../../controllers/pagIndex/pagIndex.js"
-import { denunciarPublicación, marcarLeidas, verificarPublicacionDenunciada } from "../../controllers/pagIndex/pagIndex.js"
-import { buscarPost } from "../../controllers/buscarPost/buscarPostController.js"
-import { cerrarSesion } from "../../middleware/auth.js"
+import { pagIndex } from "../controllers/pagIndex.js"
+import { guardarPost_favoritos, quitarPost_favoritos } from "../controllers/pagIndex.js"
+import { crearColección, guardar_en_colección, quitar_de_colección } from "../controllers/pagIndex.js"
+import { denunciarPublicación, marcarLeidas, verificarPublicacionDenunciada } from "../controllers/pagIndex.js"
+import { buscarPost } from "../controllers/buscarPostController.js"
+import { cerrarSesion } from "../middleware/auth.js"
 
 const router = express.Router()
 

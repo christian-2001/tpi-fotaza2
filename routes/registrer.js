@@ -1,5 +1,5 @@
 import express from "express"
-import { registroIndex, validarRegistroPerfil, usuarioFormulario, validarRegistroUsuario} from "../../controllers/registrer/registrerController.js"
+import { registroIndex, validarRegistroPerfil, usuarioFormulario, validarRegistroUsuario} from "../controllers/registrerController.js"
 
 const router = express.Router()
 

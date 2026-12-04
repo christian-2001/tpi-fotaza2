@@ -1,9 +1,9 @@
 import express from "express"
-import { mostrarPerfilUsuario } from "../../controllers/userProfile/userProfileController.js"
-import { registrarFollow, eliminarFollow } from "../../controllers/userProfile/userProfileController.js"
-import { modificarColeccion, borrarColecciones } from "../../controllers/userProfile/userProfileController.js"
-import { denunciarPublicación, verificarPublicacionDenunciada } from "../../controllers/userProfile/userProfileController.js"
-import { mostrarDenunciasComentario, desestimarDenunciasComentario, borrarComentario, mostrarVistaResultadoDenuncia } from "../../controllers/userProfile/userProfileController.js"
+import { mostrarPerfilUsuario } from "../controllers/userProfileController.js"
+import { registrarFollow, eliminarFollow } from "../controllers/userProfileController.js"
+import { modificarColeccion, borrarColecciones } from "../controllers/userProfileController.js"
+import { denunciarPublicación, verificarPublicacionDenunciada } from "../controllers/userProfileController.js"
+import { mostrarDenunciasComentario, desestimarDenunciasComentario, borrarComentario, mostrarVistaResultadoDenuncia } from "../controllers/userProfileController.js"
 //import { userColección } from "../../controllers/userProfile/userProfileController.js"
 
 const router = express.Router()

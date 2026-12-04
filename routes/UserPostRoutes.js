@@ -1,7 +1,7 @@
 import express from "express"
-import { mostrarPost, actualizarImgPost} from "../../controllers/userPost/UserPostController.js"
-import { denunciarComentario, verificarComentarioDenunciado } from "../../controllers/userPost/UserPostController.js"
-import { cerrarComentarios } from "../../controllers/userPost/UserPostController.js"
+import { mostrarPost, actualizarImgPost} from "../controllers/UserPostController.js"
+import { denunciarComentario, verificarComentarioDenunciado } from "../controllers/UserPostController.js"
+import { cerrarComentarios } from "../controllers/UserPostController.js"
 
 const router = express.Router()
 

@@ -1,11 +1,11 @@
-import { Publicacion } from "../../models/Publicacion.js"
-import { Usuario } from "../../models/Usuario.js"
-import { Etiqueta } from "../../models/Etiqueta.js"
-import { Imagen } from "../../models/Imagen.js"
-import { DenunciaPublicacion } from "../../models/DenunciaPublicacion.js"
+import { Publicacion } from "../models/Publicacion.js"
+import { Usuario } from "../models/Usuario.js"
+import { Etiqueta } from "../models/Etiqueta.js"
+import { Imagen } from "../models/Imagen.js"
+import { DenunciaPublicacion } from "../models/DenunciaPublicacion.js"
 import { Op, Sequelize } from "sequelize"
-import sequelize from "../../db/config.js"
-import { Motivo } from "../../models/Motivo.js"
+import sequelize from "../db/config.js"
+import { Motivo } from "../models/Motivo.js"
 
 const UMBRAL_DENUNCIAS = 3
 

@@ -1,6 +1,6 @@
-import { validarFormLogin } from "../../validations/loginValidator/loginValidator.js"
-import { Usuario } from "../../models/Usuario.js"
-import { Persona } from "../../models/Persona.js"
+import { validarFormLogin } from "../validations/loginValidator/loginValidator.js"
+import { Usuario } from "../models/Usuario.js"
+import { Persona } from "../models/Persona.js"
 
 export function loginIndex(req, res) {
     res.render("./login/login")

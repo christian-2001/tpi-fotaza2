@@ -1,10 +1,10 @@
-import { Publicacion } from "../../models/Publicacion.js"
-import { Usuario } from "../../models/Usuario.js"
-import { Etiqueta } from "../../models/Etiqueta.js"
-import { Imagen } from "../../models/Imagen.js"
-import { Publicacion_Etiqueta } from "../../models/Publicacion_Etiqueta.js"
+import { Publicacion } from "../models/Publicacion.js"
+import { Usuario } from "../models/Usuario.js"
+import { Etiqueta } from "../models/Etiqueta.js"
+import { Imagen } from "../models/Imagen.js"
+import { Publicacion_Etiqueta } from "../models/Publicacion_Etiqueta.js"
 import { Op } from "sequelize"
-import { Imagen_Etiqueta } from "../../models/Imagen_Etiqueta.js"
+import { Imagen_Etiqueta } from "../models/Imagen_Etiqueta.js"
 
 const ordenMap = {
     fecha_desc: [["fh_publicacion", "DESC"]],

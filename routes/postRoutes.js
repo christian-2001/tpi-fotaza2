@@ -1,6 +1,6 @@
 import express from "express"
 
-import { postIndex, subirPost } from "../../controllers/post/postControllers.js"
+import { postIndex, subirPost } from "../controllers/postControllers.js"
 
 const router = express.Router() 
 

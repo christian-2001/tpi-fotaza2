@@ -1,6 +1,6 @@
 import express from "express"
-import { indexValidador, vistaPublicaciónDenunciada } from "../../controllers/validador/validadorController.js"
-import { darDeBajaPublicación, desestimarDenuncias } from "../../controllers/validador/validadorController.js"
+import { indexValidador, vistaPublicaciónDenunciada } from "../controllers/validadorController.js"
+import { darDeBajaPublicación, desestimarDenuncias } from "../controllers/validadorController.js"
 const router = express.Router()
 
 router.get("/", indexValidador)
