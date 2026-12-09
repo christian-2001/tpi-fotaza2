@@ -7,10 +7,12 @@ let div_notificacionesLeidas = document.querySelector(".notificacionesLeidas")
 let div_interesados = document.querySelector(".listado_interesados")
 let div_mis_intereses = document.querySelector(".listado_mis_intereses")
 let posición_msj = document.body.querySelector(".msj")
+let pag_body = document.querySelector("body")
 
 const msj = sessionStorage.getItem("msj")
 
 if (msj) {
+    
     display_msj(msj)
     sessionStorage.removeItem("msj")
 }
@@ -270,14 +272,57 @@ for (const p of posts) {
             }
         })
     }
+    let formBorrarPost = p.querySelector('form[name="formBorrarPost"]')
+    
+    
+    if(formBorrarPost){
+        let div_confirmarAccion = formBorrarPost.querySelector(".confirmarAccion")
+        let btnCancelarBorrado = div_confirmarAccion.querySelector("#cancelar")
+        let btnConfirmarBorrado = div_confirmarAccion.querySelector("#confirmar")
+    }
 
     let btnEditarPostBloqueado = p.querySelector("#btnEditarBloqueado")
-    
+    let btnBorrarPostBloqueado = p.querySelector("#btnBorrarBloqueado")
+    let btnBorrarPost = p.querySelector("#borrarPost")
+
     if(btnEditarPostBloqueado){
         btnEditarPostBloqueado.addEventListener("click", () => {
             display_msj("editarPostBloqueado")
         })
     }
+
+    if(btnBorrarPostBloqueado){
+        btnBorrarPostBloqueado.addEventListener("click", () => {
+            display_msj("borrarPostBloqueado")
+        })
+    }
+
+    if(formBorrarPost && btnBorrarPost && div_confirmarAccion && btnCancelarBorrado){
+        btnBorrarPost.addEventListener("click", () => {
+            if(div_confirmarAccion.classList.contains("hidden")){
+                div_confirmarAccion.classList.remove("hidden")
+                div_confirmarAccion.classList.add("block")
+
+                p.classList.remove("hover:outline-3", "hover:outline-orange-400", "hover:opacity-80")
+            } 
+        })
+
+        btnCancelarBorrado.addEventListener("click", () => {
+            
+            if(div_confirmarAccion.classList.contains("block")){
+                div_confirmarAccion.classList.remove("block")
+                div_confirmarAccion.classList.add("hidden")
+
+                p.classList.add("hover:outline-3", "hover:outline-orange-400", "hover:opacity-80")
+            } 
+        })
+
+        formBorrarPost.addEventListener("submit", (e) => {
+            e.preventDefault()
+
+            borrarPublicacion(formBorrarPost)
+        })
+    }    
 }
 
 function mostrarOpciones(post_menu_all, post_menu, post_menu_all2, post_menu2) {
@@ -572,7 +617,6 @@ async function quitarPublicación_favoritos(post_menu, post, form_quitarFavorito
 
 //Renderizar div que contiene la Función para crear una colección
 async function vista_crear_modificar_coleccion(acción = undefined, sección = undefined, post_menu = undefined, post = undefined, post_menu2 = undefined) {
-    let pag_body = document.querySelector("body")
 
     let div = document.createElement("div")
     div.className = "divColeccion fixed bg-black/50 flex items-center justify-center z-30 inset-0"
@@ -706,7 +750,6 @@ async function vista_crear_modificar_coleccion(acción = undefined, sección = u
 }
 
 async function vista_borrar_coleccion() {
-    let pag_body = document.querySelector("body")
 
     let div = document.createElement("div")
     div.className = "divColeccion fixed bg-black/50 flex flex-col items-center justify-center z-30 inset-0"
@@ -1186,7 +1229,6 @@ async function quitarPublicación_colección(form_quitarPublicacion, post) {
 }
 
 async function div_denuncia(post, div_content1 = undefined, div_content2 = undefined, motivo = undefined, descripcion = undefined) {
-    let pag_body = document.querySelector("body")
     let div_crearDenuncia
 
     if (div_content2) {
@@ -1425,6 +1467,7 @@ async function denunciarPublicación(post, form, div_crearDenuncia, div_content2
 
 //Función que dispara un mensaje temporal personalizado, al guardar/quitar publicación como favorito/en una colección
 function display_msj(tipo_msj, data = undefined) {
+    
     let div_msj = document.createElement("div")
 
     if (tipo_msj === "guardar_publicación_favoritos") {
@@ -1457,7 +1500,17 @@ function display_msj(tipo_msj, data = undefined) {
         div_msj.className = "mb-3 bg-red-600 px-5 py-2 font-semibold"
         div_msj.textContent = "No puedes editar una publicación denunciada"
 
+    } else if (tipo_msj === "borrarPostBloqueado"){
+
+        div_msj.className = "mb-3 bg-red-600 px-5 py-2 font-semibold"
+        div_msj.textContent = "No puedes borrar una publicación denunciada o con interés pendiente en una de tus imagenes"
+
     } else if (tipo_msj === "Publicación actualizada"){
+
+        div_msj.className = "mb-3 bg-green-600 px-5 py-2 font-semibold"
+        div_msj.textContent = tipo_msj
+
+    } else if (tipo_msj === "Publicacion borrada exitosamente"){
 
         div_msj.className = "mb-3 bg-green-600 px-5 py-2 font-semibold"
         div_msj.textContent = tipo_msj
@@ -1630,5 +1683,28 @@ function form_quitarPublicación_colección_replace(post, form_quitarPublicacion
         e.preventDefault()
 
         guardarPublicación_colección(form_guardarPublicacion, post)
+    })
+}
+
+function borrarPublicacion(form){
+    
+    fetch(form.action, {
+        method: "post",
+        headers: {
+            "Content-Type": "application/json"
+        },
+    })
+    .then(async res => {
+        
+        const { msj } = await res.json()
+        if (!res.ok) throw new Error(msj)
+        return msj
+    })    
+    .then(msj => {
+        
+        sessionStorage.setItem("msj", msj)
+        window.location.assign("/usuarioPerfil/posts")
+    }).catch((err) => {
+        console.error(err)
     })
 }

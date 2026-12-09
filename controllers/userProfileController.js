@@ -22,7 +22,7 @@ import { Motivo } from "../models/Motivo.js"
 
 export async function mostrarPerfilUsuario(req, res) {
 
-    const sección = req.params.sección
+    const sección = req.params.sección ? req.params.sección : "posts"
     const id_usuario = req.params.id_usuario
     const userColeccion = req.params.userColeccion
     const current_url = req.originalUrl
@@ -481,7 +481,13 @@ async function getPosts(_idUsuario) {
         include: [
             { model: Usuario, required: true },
             { model: Etiqueta },
-            { model: Imagen, required: true },
+            { 
+                model: Imagen, 
+                required: true,
+                include: [
+                    { model: Interes }
+                ] 
+            },
         ]
     })
 
@@ -621,6 +627,7 @@ async function getpostsDenunciados(_idUsuario) {
 
     const postsDenunciados = await Promise.all(
         posts.map(async (p) => ({
+            ...p.dataValues,
             titulo: p.titulo,
             infoDenuncia: await getInfoDenuncia(p.DenunciaPublicación)
         }))
@@ -657,7 +664,8 @@ async function getcantPostsDadasDeBaja(usuario){
     const cant = await Publicacion.count({
         where: {
             id_usuario: usuario.id_usuario,
-            estado: "inactiva"
+            estado: "inactiva",
+            tipo_usuario_baja: "validador"
         }
     })
 

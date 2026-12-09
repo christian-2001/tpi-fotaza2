@@ -75,7 +75,7 @@ export async function darDeBajaPublicación(req, res) {
 
             // baja lógica de la publicación: solo se cambia el estado
             await Publicacion.update(
-                { estado: "inactiva" },
+                { estado: "inactiva", tipo_usuario_baja: "validador" },
                 {
                     where: {
                         id_post: _idPost,

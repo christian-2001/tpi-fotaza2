@@ -339,7 +339,7 @@ function enviarFormulario(event) {
                 body: JSON.stringify(bodyData)
             })
             .then(async res => {
-                const data = await res.json()          // { msgExito: "Publicación actualizada" } o  msjError: error.status ? error.message : "Error al guardar los cambios"
+                const data = await res.json()
                 if (!res.ok) throw new Error(data.msjStatusError) 
                 return data
             })

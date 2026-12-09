@@ -8,6 +8,8 @@ import { mostrarDenunciasComentario, desestimarDenunciasComentario, borrarComent
 
 const router = express.Router()
 
+router.get("/", mostrarPerfilUsuario)
+
 router.get("/:sección", mostrarPerfilUsuario)
 
 router.get("/:id_usuario/:sección", mostrarPerfilUsuario)

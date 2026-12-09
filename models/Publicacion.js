@@ -41,6 +41,11 @@ Publicacion.init(
             defaultValue: "activa"
         },
 
+        tipo_usuario_baja: {
+            type: DataTypes.STRING,
+            allowNull: true
+        },
+
         baja_notificada: {
             type: DataTypes.BOOLEAN,
             defaultValue: false

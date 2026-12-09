@@ -49,7 +49,11 @@ app.use("/usuarioPerfil", authUserHome, ProfileRoutes)
 
 app.use("/subirPost", authUserHome, postRoutes)
 
-app.use("/editarPost", authUserHome, postRoutes)
+/*app.use("/editarPost", authUserHome, postRoutes)
+
+app.use("/borrarPost", authUserHome, postRoutes)*/
+
+app.use("/usuarioPost", authUserHome, postRoutes)
 
 app.use("/post", authUserHome, UserPostRoutes)
 

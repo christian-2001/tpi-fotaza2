@@ -78,8 +78,8 @@ export async function subirPost(req, res) {
         return res.redirect("/")
 
     } catch (error) {
-        console.error("Error al subir post:", error)
-        return res.status(500).send({ msj: "Error al subir el post", err: error })
+        console.error("Error al subir la publicacion:", error)
+        return res.status(500).send({ msj: "Error al subir la publicacion", err: error })
     }
 }
 
@@ -202,6 +202,29 @@ export async function guardarCambiosPost(req, res) {
 
         const status = error.status || 500
         return res.status(status).json({ msjStatusError: "Error al guardar los cambios" })
+    }
+}
+
+export async function borrarPost(req, res){
+    const _idPost = parseInt(req.params.id_post)
+
+    try{
+        const publicacion = await Publicacion.findOne({
+            where: {
+                id_post: _idPost
+            }
+        })
+
+        if(!publicacion) return res.status(404).json({ msj: "Publicación no hallada"})
+
+        publicacion.estado = "inactiva"
+        publicacion.tipo_usuario_baja = "autor"
+        await publicacion.save()
+
+        return res.status(200).json({ msj: "Publicacion borrada exitosamente" })
+    } catch (error) {
+        console.error(error)
+        return res.status(500).send({ msj: "Error al borrar la publicación" })
     }
 }
 

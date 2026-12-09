@@ -541,12 +541,13 @@ async function getpostsDenunciados (_idUsuario) {
     return postsDenunciados
 }
 
-async function getPostsDadasDeBaja (_idUsuario) {
+async function getPostsDadasDeBaja(_idUsuario) {
     const result = await Publicacion.findAll({
         where: {
             estado: 'inactiva',
             baja_notificada: false,
-            id_usuario: _idUsuario
+            id_usuario: _idUsuario,
+            tipo_usuario_baja: "validador"
         }
     })
 
