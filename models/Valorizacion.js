@@ -14,6 +14,7 @@ Valorizacion.init(
                 model: Imagen,
                 key: "id_img",
             },
+            onDelete: "CASCADE"
         },
 
         id_usuario: {

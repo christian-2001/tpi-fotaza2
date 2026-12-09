@@ -137,6 +137,7 @@ Etiqueta.hasMany(Publicacion_Etiqueta, { foreignKey: "id_etiqueta"})
 Publicacion_Etiqueta.belongsTo(Etiqueta, { foreignKey: "id_etiqueta"})
 
 Imagen.belongsToMany(Etiqueta, { through: Imagen_Etiqueta, foreignKey: "id_img", otherKey: "id_etiqueta" })
+Imagen.belongsToMany(Etiqueta, { through: Imagen_Etiqueta, foreignKey: "id_img", otherKey: "id_etiqueta", as: "imgTags" })
 
 Etiqueta.belongsToMany(Imagen, { through: Imagen_Etiqueta, foreignKey: "id_etiqueta", otherKey: "id_img" })
 

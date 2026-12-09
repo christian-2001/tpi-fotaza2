@@ -1,0 +1,82 @@
+mixin postForm(accion)
+    div(class="flex justify-center my-5")
+        div(class="bg-white text-[20px] px-3 py-1 hover:bg-orange-400 hover:font-bold hover:text-white border-1 border-gray-400 cursor-pointer")
+            a(href="/") Volver a Home
+
+    .formContent(class="bg-orange-100 flex flex-col justify-center mx-100")
+        div(class="mx-10 mt-5 mb-10")
+            if accion === "crear"
+                input(type="hidden", id=idPost)
+                form(action="/subirPost/", method="post", name="subirPost", id="subirPost", enctype="multipart/form-data") 
+                    label(for="titulo", class="text-[25px] font-bold") Titulo(Obligatorio)
+                    input(type="text", name="titulo", id="titulo", class="bg-white w-full text-[15px] p-1", placeholder="Que no este vacio, Empezar con mayuscula con o sin tilde y maximo de 100 caracteres")
+
+                    div(class="mt-3")
+                        label(for="descripcion", class="text-[25px] font-bold") Descripcion(Opcional) 
+                        textarea(name="descripcion", id="descripcion", class="block bg-white text-[15px] px-1", rows="10", cols="140")
+
+                    #preview_text(class="mt-10 hidden text-[25px] text-center")
+
+                    #preview(class="mt-5 hidden grid grid-cols-2 gap-3 w-fit")
+
+                    div#img_options(class="mt-10 flex justify-center gap-4")
+                        input(type="file", name="img_file", id="img_file", class="hidden", multiple accept="image/*")
+                        label(for="img_file", id="img_file", class="text-white text-[25px] font-semibold bg-orange-400 py-1 px-5 hover:bg-orange-600 cursor-pointer") Click aqui para cargar sus imagenes 
+
+                    div(class="mt-7 block")
+                        label(for="etiquetas", class="text-[25px] font-bold")  Agregar etiquetas a la publicación
+                        input(type="text", name="etiquetasPost", id="etiquetas", class="bg-white w-full text-[15px] mt-2 p-1", placeholder="Maximo 5 etiquetas, y un maximo de 25 caracteres cada una")
+
+                    div(class="flex justify-center mt-5")
+                        button(type="submit", class="bg-green-600 text-white text-2xl font-semibold px-10 py-2 hover:bg-green-800 cursor-pointer") Publicar
+            
+            else if accion === "editar"
+                input(type="hidden", id=idPost)
+                p(class="text-[25px] text-center font-bold mb-3") Edita tu publicación
+
+                form(action=`/editarPost/${mapPublicacion.id_post}`, method="post", name="editarPost", id="editarPost", enctype="multipart/form-data")
+                    label(for="titulo", class="text-[25px] font-bold") Titulo
+                    input(type="text", name="titulo", id="titulo", class="bg-white w-full text-[15px] p-1", value=mapPublicacion.titulo)
+                
+                    div(class="mt-3")
+                        label(for="descripcion", class="text-[25px] font-bold") Descripcion
+                        textarea(name="descripcion", id="descripcion", class="block bg-white text-[15px] px-1", rows="10", cols="140")=mapPublicacion.descripcion
+
+                    p(class="mt-5 text-[25px] text-center font-semibold") Agregar, quitar o editar imagenes
+                    //-
+                    #preview(class="mt-5 grid grid-cols-2 gap-3 w-fit")
+                        - let cont = 0
+                        each imagen in mapPublicacion.Imagens
+                            - const estadoInteres = (imagen.Interes.length > 0 && !(imagen.Interes[0] === undefined)) && (imagen.Interes[0].estado === "activo" || imagen.Interes[0].estado === "en_negociacion")
+                            - console.log(imagen.copyright)
+                            div(class="div_img_container flex flex-col", id=imagen.nombre_img)
+                                input(type="hidden", name="idImagen", value=imagen.id_img)
+                                .imagen(class="relative")
+                                    img(src=(imagen.copyright ? mapPublicacion.img_path_copyright[cont] : imagen.img_path), alt="", class="w-full" id="img_loaded")
+                                if imagen.copyright
+                                    if estadoInteres
+                                        button(type="button", id=`img${imagen.id_img}`, class="mt-2 px-3 bg-white hover:bg-red-500 hover:text-white hover:font-bold cursor-pointer disabled:bg-red-500/40 disabled:text-white disabled:cursor-not-allowed" disabled="true") No puedes quitar y tampoco editar esta imagen porque tienes a uno o más interesados en esta imagen
+                                    else
+                                        button(type="button", id=`img${imagen.id_img}`, class="mt-2 bg-white hover:bg-red-500 hover:text-white hover:font-bold cursor-pointer") Quitar Imagen
+                                else
+                                    button(type="button", id=`img${imagen.id_img}`, class="mt-2 bg-white hover:bg-red-500 hover:text-white hover:font-bold cursor-pointer") Quitar Imagen
+                                each imgEtiquetas in etiquetasImagenes
+                                    if imgEtiquetas.idImg === imagen.id_img
+                                        input(type="text", name="etiquetasImg", value=imgEtiquetas.etiquetas, placeholder="Agregar etiquetas (entre 1 y 7, y un maximo de 25 caracteres cada una)", id=`img${imagen.id_img}_etiquetas`, class="bg-white w-full text-[15px] mt-2 p-1 disabled:opacity-70 disabled:text-gray-400 disabled:cursor-not-allowed disabled:border-none", disabled=estadoInteres) 
+                                if imagen.copyright 
+                                    .div_licencia(class="bg-white px-4 py-1 items-center mt-2 text-wrap w-fit font-semibold")
+                                        p Esta imagen tiene Copyright
+
+                            - cont += 1
+                        - cont = 0
+                    div#img_options(class="mt-10 flex justify-center gap-4")
+                        input(type="file", name="img_file", id="img_file", class="hidden", multiple accept="image/*")
+                        label(for="img_file", id="img_file", class="text-white text-[25px] font-semibold bg-orange-400 py-1 px-5 hover:bg-orange-600 cursor-pointer") Click aqui para cargar sus imagenes
+
+                    div(class="mt-7 block")
+                        label(for="etiquetas", class="text-[25px] font-bold") Modificar etiquetas de la publicación(Maximo 5 etiquetas, y un maximo de 25 caracteres cada una)
+                        input(type="text", name="etiquetas", id="etiquetas", class="bg-white w-full text-[15px] mt-2 p-1", value=etiquetasPost)
+
+                    div(class="flex justify-center mt-5 gap-5")
+                        button(type="submit", class="bg-green-600 text-white text-2xl font-semibold px-10 py-2 hover:bg-green-800 cursor-pointer") Guardar cambios
+                        a(href="/usuarioPerfil/posts", class="bg-red-600 text-white text-2xl font-semibold px-10 py-2 hover:bg-red-800 cursor-pointer") Cancelar

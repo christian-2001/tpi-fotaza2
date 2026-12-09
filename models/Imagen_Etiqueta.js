@@ -13,6 +13,7 @@ Imagen_Etiqueta.init(
                 model: Imagen,
                 key: "id_img",
             },
+            onDelete: "CASCADE"
         },
 
         id_etiqueta: {

@@ -1,6 +1,5 @@
 import { Model, DataTypes } from "sequelize"
 import sequelize from "../db/config.js";
-import { Publicacion } from "./Publicacion.js";
 import { Imagen } from "./Imagen.js";
 import { Usuario } from "./Usuario.js";
 
@@ -21,7 +20,8 @@ Interes.init(
                 model: Imagen,
                 key: "id_img"
             },
-            unique: "InteresadoUnico"
+            unique: "InteresadoUnico",
+            onDelete: "CASCADE"
         },
 
         id_interesado: {

@@ -1,59 +1,69 @@
 mixin renderPosts(sección, postsSección, esFavorito, guardada, esDueño, postsDenunciados)
-    if postsSección.length > 0               
+    if postsSección.length > 0        
+        div(class="msj fixed bottom-0 right-10 mb-10 z-20 text-white text-2xl")       
         div(class=(postsSección.length === 1) ? "flex justify-center mt-6 mx-60" : "flex justify-center mt-6")
             .user_posts(class=(postsSección.length === 1) ? "grid grid-cols-1 mx-20 gap-4" : "grid grid-cols-2 mx-20 gap-4")
                 each post in postsSección
                     .post(class="relative bg-white border-1 border-gray-400 rounded-[10px] p-2 hover:outline-3 hover:outline-orange-400 hover:opacity-80 h-fit")
-                        if post.id_usuario !== userSession.id
-                            .post_opciones(class="absolute z-1 right-2 top-[-20px]") 
-                                button(type="button" class="boton_opciones text-5xl hover:text-gray-300 cursor-pointer") ...
+                        .post_opciones(class="absolute z-1 right-2 top-[-20px]") 
+                            button(type="button" class="boton_opciones text-5xl hover:text-gray-300 cursor-pointer") ...
 
                         ul(class="opciones hidden absolute bg-gray-200 top-7 right-2 mt-2 z-10", id=`post${post.id_post}`)
-                            - esFavorito = false
-                            each postFav in postsFavorito
-                                if (post.id_post === postFav.id_post)
+                            if esDueño
+                                if postsDenunciados.length > 0
+                                    each pd in postsDenunciados
+                                        if pd.titulo === post.titulo
+                                            li(id="btnEditarBloqueado", class="w-45 text-center py-[3px] border-black hover:bg-orange-400 cursor-not-allowed opacity-70 text-gray-700") Editar Publicación 
+                                else
+                                    a(href=`/editarPost/${post.id_post}`)
+                                        li(id="editarPost", class="w-45 text-center py-[3px] border-black hover:bg-orange-400 cursor-pointer") Editar Publicación
+
+                            else
+                                - esFavorito = false
+                                each postFav in postsFavorito
+                                    if (post.id_post === postFav.id_post)
+                                            
+                                        if (esFavorito === false)          
+                                            li(id="quitar-de-favoritos")
+                                                form(action=`/quitar-de-favoritos/${post.id_post}`, method="post", name="quitarFavoritos_noduenio", id="quitarFavoritos_noduenio") 
+                                                    label(for="btn_quitarFavoritos") 
+                                                        button(class="w-45 text-center py-[3px] border-b-1 border-black hover:bg-orange-400 cursor-pointer", id="btn_quitarFavoritos_coleccion") Eliminar de Favoritos
+                                                        - esFavorito = true
+                                            li(id="guardar-en-colección")
+                                                label(for="btn_colección")
+                                                    button(type="button" class="w-45 text-center py-[3px] border-b-1 border-black hover:bg-orange-400 cursor-pointer" id="btn_colección") Guardar en Colección
+                                            li(id="denunciar_publicacion")
+                                                form(action=`/usuarioPerfil/denuncias/publicacion/${post.id_post}/verificarPublicacionDenunciada`, method="get" name="verificarPublicacionDenunciada" id="verificarPublicacionDenunciada") 
+                                                    label(for="denunciarPost")
+                                                        button(type="submit" class="w-45 text-center py-[3px] border-b-1 border-black hover:bg-orange-400 cursor-pointer" id="denunciarPost") Denunciar Publicación
                                         
-                                    if (esFavorito === false)          
-                                        li(id="quitar-de-favoritos")
-                                            form(action=`/quitar-de-favoritos/${post.id_post}`, method="post", name="quitarFavoritos_noduenio", id="quitarFavoritos_noduenio") 
-                                                label(for="btn_quitarFavoritos") 
-                                                    button(class="w-45 text-center py-[3px] border-b-1 border-black hover:bg-orange-400 cursor-pointer", id="btn_quitarFavoritos_coleccion") Eliminar de Favoritos
-                                                    - esFavorito = true
-                                        li(id="guardar-en-colección")
-                                            label(for="btn_colección")
-                                                button(type="button" class="w-45 text-center py-[3px] border-b-1 border-black hover:bg-orange-400 cursor-pointer" id="btn_colección") Guardar en Colección
-                                        li(id="denunciar_publicacion")
-                                            form(action=`/usuarioPerfil/denuncias/publicacion/${post.id_post}/verificarPublicacionDenunciada`, method="get" name="verificarPublicacionDenunciada" id="verificarPublicacionDenunciada") 
-                                                label(for="denunciarPost")
-                                                    button(type="submit" class="w-45 text-center py-[3px] border-b-1 border-black hover:bg-orange-400 cursor-pointer" id="denunciarPost") Denunciar Publicación
-                                    
-                                    else
-                                        
-                                        li(id="agregar-a-favoritos")
-                                            form(action=`/favoritos/${post.id_post}`, method="post", name="guardarFavoritos", id="guardarFavoritos") 
-                                                label(for="btn_favoritos") 
-                                                    button(class="w-45 text-center py-[3px] border-b-1 border-black hover:bg-orange-400 cursor-pointer", id="btn_favoritos") Guardar en Favoritos
-                                        li(id="guardar-en-coleccion")
-                                            label(for="btn_colección")
-                                                button(type="button" class="w-45 text-center py-[3px] border-b-1 border-black hover:bg-orange-400 cursor-pointer" id="btn_colección") Guardar en Colección                
-                                        li(id="denunciar_publicacion")
-                                            form(action=`/usuarioPerfil/denuncias/publicacion/${post.id_post}/verificarPublicacionDenunciada`, method="get" name="verificarPublicacionDenunciada" id="verificarPublicacionDenunciada")
-                                                label(for="denunciarPost")
-                                                    button(type="submit" class="w-45 text-center py-[3px] border-b-1 border-black hover:bg-orange-400 cursor-pointer" id="denunciarPost") Denunciar Publicación   
-                            
-                            if esFavorito === false
+                                        else
+                                            
+                                            li(id="agregar-a-favoritos")
+                                                form(action=`/favoritos/${post.id_post}`, method="post", name="guardarFavoritos", id="guardarFavoritos") 
+                                                    label(for="btn_favoritos") 
+                                                        button(class="w-45 text-center py-[3px] border-b-1 border-black hover:bg-orange-400 cursor-pointer", id="btn_favoritos") Guardar en Favoritos
+                                            li(id="guardar-en-coleccion")
+                                                label(for="btn_colección")
+                                                    button(type="button" class="w-45 text-center py-[3px] border-b-1 border-black hover:bg-orange-400 cursor-pointer" id="btn_colección") Guardar en Colección                
+                                            li(id="denunciar_publicacion")
+                                                form(action=`/usuarioPerfil/denuncias/publicacion/${post.id_post}/verificarPublicacionDenunciada`, method="get" name="verificarPublicacionDenunciada" id="verificarPublicacionDenunciada")
+                                                    label(for="denunciarPost")
+                                                        button(type="submit" class="w-45 text-center py-[3px] border-b-1 border-black hover:bg-orange-400 cursor-pointer" id="denunciarPost") Denunciar Publicación   
                                 
-                                li(id="agregar-a-favoritos")
-                                    form(action=`/favoritos/${post.id_post}`, method="post", name="guardarFavoritos", id="guardarFavoritos") 
-                                        label(for="btn_favoritos") 
-                                            button(class="w-45 text-center py-[3px] border-b-1 border-black hover:bg-orange-400 cursor-pointer", id="btn_favoritos") Guardar en Favoritos
-                                li(id="guardar-en-coleccion")
-                                    label(for="btn_colección")
-                                        button(type="button" class="w-45 text-center py-[3px] border-b-1 border-black hover:bg-orange-400 cursor-pointer" id="btn_colección") Guardar en Colección                
-                                li(id="denunciar_publicacion")
-                                    form(action=`/usuarioPerfil/denuncias/publicacion/${post.id_post}/verificarPublicacionDenunciada`, method="get" name="verificarPublicacionDenunciada" id="verificarPublicacionDenunciada") 
-                                        label(for="denunciarPost")
-                                            button(type="submit" class="w-45 text-center py-[3px] border-b-1 border-black hover:bg-orange-400 cursor-pointer" id="denunciarPost") Denunciar Publicación
+                                if esFavorito === false
+                                    
+                                    li(id="agregar-a-favoritos")
+                                        form(action=`/favoritos/${post.id_post}`, method="post", name="guardarFavoritos", id="guardarFavoritos") 
+                                            label(for="btn_favoritos") 
+                                                button(class="w-45 text-center py-[3px] border-b-1 border-black hover:bg-orange-400 cursor-pointer", id="btn_favoritos") Guardar en Favoritos
+                                    li(id="guardar-en-coleccion")
+                                        label(for="btn_colección")
+                                            button(type="button" class="w-45 text-center py-[3px] border-b-1 border-black hover:bg-orange-400 cursor-pointer" id="btn_colección") Guardar en Colección                
+                                    li(id="denunciar_publicacion")
+                                        form(action=`/usuarioPerfil/denuncias/publicacion/${post.id_post}/verificarPublicacionDenunciada`, method="get" name="verificarPublicacionDenunciada" id="verificarPublicacionDenunciada") 
+                                            label(for="denunciarPost")
+                                                button(type="submit" class="w-45 text-center py-[3px] border-b-1 border-black hover:bg-orange-400 cursor-pointer" id="denunciarPost") Denunciar Publicación
                         
                         ul(class="opciones2 hidden absolute bg-gray-200 top-7 right-2 mt-2 z-10", id=`post${post.id_post}`)
                             li(class="border-black border-b-2")
@@ -98,13 +108,16 @@ mixin renderPosts(sección, postsSección, esFavorito, guardada, esDueño, posts
                             a.url_post(href=`/post/${post.id_post}/${post.Imagens.length - post.Imagens.length}` class="cursor-pointer hover:text-3xl")
                                 h1 #{post.titulo}
                         .post_descripcion(class="mt-5 text-1xl")
-                            p #{post.descripcion}
+                            p= (post.descripcion ? post.descripcion : "Esta publicación no cuenta con una descripción")
                         .post_etiquetas(class="mt-2")
-                            p Etiquetas:
-                                form(action="/buscar" method="get")
-                                    each postTags in post.Etiqueta
-                                        label(for=`${postTags.nom_etiqueta}`)
-                                            button(type="submit" name="etiqueta" id="etiqueta" value=`${postTags.nom_etiqueta}` class="cursor-pointer hover:text-blue-500/50 font-bold text-blue-600 mr-[3px]") ##{postTags.nom_etiqueta}
+                            if post.Etiqueta.length > 0
+                                p Etiquetas:
+                                    form(action="/buscar" method="get")
+                                        each postTags in post.Etiqueta
+                                            label(for=`${postTags.nom_etiqueta}`)
+                                                button(type="submit" name="etiqueta" id="etiqueta" value=`${postTags.nom_etiqueta}` class="cursor-pointer hover:text-blue-500/50 font-bold text-blue-600 mr-[3px]") ##{postTags.nom_etiqueta}
+                            else
+                                p Etiquetas: Ninguna
                         .post_imagenes(class="bg-gray-400 border-[1px] border-gray-400/50")
                             if post.Imagens.length > 1
                                 .imagenes(class="grid grid-cols-2 gap-[1px]")

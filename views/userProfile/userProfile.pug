@@ -21,7 +21,7 @@ block content
     - let guardada
 
         div(class="msj fixed bottom-0 right-10 mb-10 z-20 text-white text-2xl")
-
+            
         div(class="flex justify-center my-5")
             a(href="/")
                 button(type="button" class="bg-white text-[20px] px-3 py-1 hover:bg-orange-400 hover:font-bold hover:text-white border-1 border-gray-400 cursor-pointer") Volver a Home
@@ -54,9 +54,10 @@ block content
             if esDueño
                 div(class="flex justify-center items-center mt-5")
                     .avisoBajas(class="grid-grid-cols-1 text-center")
-                        h1(class= (cantPostsDadasDeBaja > 0 && cantPostsDadasDeBaja === 1) ? "bg-yellow-300 text-yellow-600 font-bold text-2xl py-3 px-6 rounded-lg" : "bg-orange-300 text-orange-600 font-bold text-2xl py-3 px-6 rounded-lg") Publicaciones dadas de baja: #{cantPostsDadasDeBaja} de 3
-                        if cantPostsDadasDeBaja === 2
-                            h1(class="bg-red-300 text-red-700 font-bold text-2xl mt-2 py-3 px-6 rounded-lg") Una baja más y tu cuenta será inhabilitada
+                        if cantPostsDadasDeBaja > 0
+                            h1(class= (cantPostsDadasDeBaja > 0 && cantPostsDadasDeBaja === 1) ? "bg-yellow-300 text-yellow-600 font-bold text-2xl py-3 px-6 rounded-lg" : "bg-orange-300 text-orange-600 font-bold text-2xl py-3 px-6 rounded-lg") Publicaciones dadas de baja: #{cantPostsDadasDeBaja} de 3
+                            if cantPostsDadasDeBaja === 2
+                                h1(class="bg-red-300 text-red-700 font-bold text-2xl mt-2 py-3 px-6 rounded-lg") Una baja más y tu cuenta será inhabilitada
 
             .user_content_options(class="flex flex-row justify-center items-center gap-4 mt-5 mx-5 border-b-1 text-[15px]")
             
@@ -98,17 +99,14 @@ block content
 
                 //- ==================== POSTS ====================
                 if sección == "posts"
-                    .btnPosts(class="flex justify-center mt-5 mb-10")
-                        div(class="grid grid-cols-2 items-center gap-2")
-                            #crearPublicacion
-                                a(href="/subirPost")
-                                    div(class="relative bg-emerald-500 border-1 border-gray-400 rounded-[10px] px-6 py-1 font-bold hover:font-bold hover:outline-orange-400 hover:bg-emerald-700 hover:opacity-80 hover:text-white cursor-pointer h-fit text-center")
-                                        label(for="crearPublicación")
-                                            button(class="text-center cursor-pointer" id="crearPublicación") Crear Publicación
-                            #borrarPublicacion
-                                div(class="relative bg-red-500 border-1 border-gray-400 rounded-[10px] px-6 py-1 font-bold hover:font-bold hover:outline-orange-400 hover:bg-red-700 hover:opacity-80 hover:text-white cursor-pointer h-fit text-center")
-                                    label(for="borrarPublicación")
-                                        button(class="text-center cursor-pointer" id="borrarPublicación") Borrar Publicación/es
+                    if esDueño
+                        .btnPosts(class="flex justify-center mt-5 mb-10")
+                            div(class="grid grid-cols-1 items-center gap-2")
+                                #crearPublicacion
+                                    a(href="/subirPost")
+                                        div(class="relative bg-emerald-500 border-1 border-gray-400 rounded-[10px] px-6 py-1 font-bold hover:font-bold hover:outline-orange-400 hover:bg-emerald-700 hover:opacity-80 hover:text-white cursor-pointer h-fit text-center")
+                                            label(for="crearPublicación")
+                                                button(class="text-center cursor-pointer" id="crearPublicación") Crear Publicación
                     +renderPosts(sección, posts, esFavorito, guardada, esDueño, postsDenunciados) 
                 //- ==================== FOLLOWERS ====================
                 else if sección == "followers"

@@ -6,6 +6,14 @@ let div_notificacionesNuevas = document.querySelector(".notificacionesNuevas")
 let div_notificacionesLeidas = document.querySelector(".notificacionesLeidas")
 let div_interesados = document.querySelector(".listado_interesados")
 let div_mis_intereses = document.querySelector(".listado_mis_intereses")
+let posición_msj = document.body.querySelector(".msj")
+
+const msj = sessionStorage.getItem("msj")
+
+if (msj) {
+    display_msj(msj)
+    sessionStorage.removeItem("msj")
+}
 
 if (document.querySelector(".nombreColeccion")) {
     nombreColección = document.querySelector(".nombreColeccion").textContent
@@ -64,35 +72,36 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 })
 
-console.log(div_interesados.querySelectorAll("article").length)
-console.log(div_mis_intereses.querySelectorAll("article").length)
-
-if(div_interesados.querySelectorAll("article").length > 0){
-    const btn_ocultarLista = div_interesados.querySelector('button[type="button"]')
+if(div_interesados){
+    if(div_interesados.querySelectorAll("article").length > 0){
+        const btn_ocultarLista = div_interesados.querySelector('button[type="button"]')
+        
+        btn_ocultarLista.addEventListener("click", () => {
+            const listado = div_interesados.querySelector("#lista")
     
-    btn_ocultarLista.addEventListener("click", () => {
-        const listado = div_interesados.querySelector("#lista")
-
-        if(!listado.classList.contains("hidden")){
-            ocultarLista(btn_ocultarLista, listado)
-        } else {
-            mostrarLista(btn_ocultarLista, listado)
-        }
-    })
+            if(!listado.classList.contains("hidden")){
+                ocultarLista(btn_ocultarLista, listado)
+            } else {
+                mostrarLista(btn_ocultarLista, listado)
+            }
+        })
+    }
 }
 
-if(div_mis_intereses.querySelectorAll("article").length > 0){
-    const btn_ocultarLista = div_mis_intereses.querySelector('button[type="button"]')
-
-    btn_ocultarLista.addEventListener("click", () => {
-        const listado = div_mis_intereses.querySelector("#lista")
-
-        if(!listado.classList.contains("hidden")){
-            ocultarLista(btn_ocultarLista, listado)
-        } else {
-            mostrarLista(btn_ocultarLista, listado)
-        }
-    })
+if(div_mis_intereses){
+    if(div_mis_intereses.querySelectorAll("article").length > 0){
+        const btn_ocultarLista = div_mis_intereses.querySelector('button[type="button"]')
+    
+        btn_ocultarLista.addEventListener("click", () => {
+            const listado = div_mis_intereses.querySelector("#lista")
+    
+            if(!listado.classList.contains("hidden")){
+                ocultarLista(btn_ocultarLista, listado)
+            } else {
+                mostrarLista(btn_ocultarLista, listado)
+            }
+        })
+    }
 }
 
 function ocultarLista(btn_ocultarLista, listado){
@@ -232,33 +241,43 @@ for (const p of posts) {
         })
     }
 
-    form_denunciarPost.addEventListener("submit", async (e) => {
-        e.preventDefault()
-
-        try {
-            const res = await fetch(form_denunciarPost.action, {
-                method: "GET",
-                headers: {
-                    "Content-Type": "application/json"
+    if(form_denunciarPost){
+        form_denunciarPost.addEventListener("submit", async (e) => {
+            e.preventDefault()
+    
+            try {
+                const res = await fetch(form_denunciarPost.action, {
+                    method: "GET",
+                    headers: {
+                        "Content-Type": "application/json"
+                    }
+                })
+    
+                const { msj_confirmacion } = await res.json()
+    
+                if (msj_confirmacion === "NO EXISTE DENUNCIA A LA PUBLICACION POR PARTE DEL USUARIO") {
+    
+                    div_denuncia(p)
+    
+                } else if (msj_confirmacion === "YA DENUNCIASTE ESTA PUBLICACION") {
+    
+                    const tipo_msj = "denunciaPublicaciónExistente"
+                    display_msj(tipo_msj)
+    
                 }
-            })
-
-            const { msj_confirmacion } = await res.json()
-
-            if (msj_confirmacion === "NO EXISTE DENUNCIA A LA PUBLICACION POR PARTE DEL USUARIO") {
-
-                div_denuncia(p)
-
-            } else if (msj_confirmacion === "YA DENUNCIASTE ESTA PUBLICACION") {
-
-                const tipo_msj = "denunciaPublicaciónExistente"
-                display_msj(tipo_msj)
-
+            } catch (error) {
+                console.error(`ERROR AL VERIFICAR DENUNCIA A LA PUBLICACION --> ${error}`)
             }
-        } catch (error) {
-            console.error(`ERROR AL VERIFICAR DENUNCIA A LA PUBLICACION --> ${error}`)
-        }
-    })
+        })
+    }
+
+    let btnEditarPostBloqueado = p.querySelector("#btnEditarBloqueado")
+    
+    if(btnEditarPostBloqueado){
+        btnEditarPostBloqueado.addEventListener("click", () => {
+            display_msj("editarPostBloqueado")
+        })
+    }
 }
 
 function mostrarOpciones(post_menu_all, post_menu, post_menu_all2, post_menu2) {
@@ -385,7 +404,6 @@ async function quitarPublicación_favoritos(post_menu, post, form_quitarFavorito
             //Creación del mensaje al momento de quitar una publicación como favorito
             let div_msj = document.createElement("div")
             let p_msj = document.createElement("p")
-            let posición_msj = document.body.querySelector(".msj")
 
             div_msj.className = "mb-3 bg-red-600 px-5 py-2 font-bold"
             p_msj.textContent = "Publicación removida de Favoritos"
@@ -434,7 +452,6 @@ async function quitarPublicación_favoritos(post_menu, post, form_quitarFavorito
             //Creación del mensaje al momento de quitar una publicación como favorito
             let div_msj = document.createElement("div")
             let p_msj = document.createElement("p")
-            let posición_msj = document.body.querySelector(".msj")
 
             div_msj.className = "mb-3 bg-red-600 px-5 py-2 font-bold"
             p_msj.textContent = "Publicación removida de Favoritos"
@@ -1412,34 +1429,42 @@ function display_msj(tipo_msj, data = undefined) {
 
     if (tipo_msj === "guardar_publicación_favoritos") {
 
-        div_msj.className = "mb-3 bg-green-600 px-5 py-2 font-bold"
+        div_msj.className = "mb-3 bg-green-600 px-5 py-2 font-semibold"
         div_msj.textContent = "Publicación guardada en Favoritos"
 
     } else if (tipo_msj === "quitar_publicación_favoritos") {
 
-        div_msj.className = "mb-3 bg-red-600 px-5 py-2 font-bold"
+        div_msj.className = "mb-3 bg-red-600 px-5 py-2 font-semibold"
         div_msj.textContent = "Publicación removida de Favoritos"
 
     } else if (tipo_msj === "guardar_publicación_colección") {
 
-        div_msj.className = "mb-3 bg-blue-600 px-5 py-2 font-bold"
+        div_msj.className = "mb-3 bg-blue-600 px-5 py-2 font-semibold"
         div_msj.textContent = `Publicación guardada en ${data.nombreColección}`
 
     } else if (tipo_msj === "quitar_publicación_colección") {
 
-        div_msj.className = "mb-3 bg-red-600 px-5 py-2 font-bold"
+        div_msj.className = "mb-3 bg-red-600 px-5 py-2 font-semibold"
         div_msj.textContent = `Publicación removida de ${data.nombreColección}`
 
     } else if (tipo_msj === "denunciaPublicaciónExistente") {
 
-        div_msj.className = "mb-3 bg-red-600 px-5 py-2 font-bold"
+        div_msj.className = "mb-3 bg-red-600 px-5 py-2 font-semibold"
         div_msj.textContent = "Ya denunciaste esta publicación"
 
+    } else if (tipo_msj === "editarPostBloqueado"){
+        
+        div_msj.className = "mb-3 bg-red-600 px-5 py-2 font-semibold"
+        div_msj.textContent = "No puedes editar una publicación denunciada"
+
+    } else if (tipo_msj === "Publicación actualizada"){
+
+        div_msj.className = "mb-3 bg-green-600 px-5 py-2 font-semibold"
+        div_msj.textContent = tipo_msj
+
     }
-
-    let posición_msj = document.body.querySelector(".msj")
-
     posición_msj.appendChild(div_msj)
+
 
     //Dispara el mensaje creado y desaparece luego de 4 segundos
     let cont = 4

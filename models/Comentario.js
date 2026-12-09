@@ -38,7 +38,8 @@ Comentario.init(
             references: {
                 model: Imagen,
                 key: "id_img"
-            }
+            },
+            onDelete: "CASCADE"
         },
 
         id_usuario: {

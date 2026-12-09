@@ -1,11 +1,9 @@
 import { Model, DataTypes } from "sequelize"
 import sequelize from "../db/config.js";
-import { Publicacion } from "./Publicacion.js";
 import { Imagen } from "./Imagen.js";
 import { Usuario } from "./Usuario.js";
 import { Comentario } from "./Comentario.js";
 import { Valorizacion } from "./Valorizacion.js";
-import { Seguidores } from "./Seguidores.js";
 
 export class Notificacion extends Model { }
 
@@ -27,7 +25,9 @@ Notificacion.init(
             references: {
                 model: Usuario,
                 key: "id_usuario"
-            }
+            },
+            allowNull: false,
+            onDelete: "CASCADE"
         },
 
         id_usuario_destinatario: {
@@ -35,7 +35,9 @@ Notificacion.init(
             references: {
                 model: Usuario,
                 key: "id_usuario"
-            }
+            },
+            allowNull: false,
+            onDelete: "CASCADE"
         },
 
         id_img_evento: {
@@ -43,7 +45,9 @@ Notificacion.init(
             references: {
                 model: Imagen,
                 key: "id_img"
-            }
+            },
+            allowNull: true,
+            onDelete: "CASCADE"
         },
     
         id_comentario_notificacion: {
@@ -52,7 +56,8 @@ Notificacion.init(
                 model: Comentario,
                 key: "id_comentario"
             },
-            allowNull: true
+            allowNull: true,
+            onDelete: "CASCADE"
         },
 
         id_valorizacion_notificacion: {
@@ -61,7 +66,8 @@ Notificacion.init(
                 model: Valorizacion,
                 key: "id"
             },
-            allowNull: true
+            allowNull: true,
+            onDelete: "CASCADE"
         },
 
         texto_notificacion: {

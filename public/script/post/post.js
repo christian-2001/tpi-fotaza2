@@ -7,8 +7,24 @@ const preview_text = document.getElementById("preview_text")
 
 //Contenedor donde muestra un adelanto de la o las imagenes antes de ser publicadas
 const img_preview = document.getElementById("preview")
+    
+let posición_msj = document.body.querySelector(".msj")
 
 const form = document.forms[0]
+
+const div_img_container_edit = document.querySelectorAll(".div_img_container")
+console.log(div_img_container_edit)
+for (const imgEdit of div_img_container_edit){
+
+    let btnQuitarImagen = imgEdit.querySelector("button")
+
+    btnQuitarImagen.addEventListener("click", () => {
+        if(btnQuitarImagen.disabled !== true){
+            quitarImagen(imgEdit.id)
+        }
+    })
+}
+
 
 form.addEventListener("submit", enviarFormulario)
 
@@ -26,6 +42,7 @@ img_file.addEventListener("change", (event) => {
 //Funcion que crea una etiqueta "img" por cada imagen que seleccione el usuario,
 //En cada etiqueta 
 function manejarImagenes(files, event) {
+    
     for (const file of files) {
         cont_imgs++
         const div_img_container = document.createElement("div")
@@ -54,11 +71,13 @@ function manejarImagenes(files, event) {
         btn_eliminar.type = "button"
         btn_eliminar.id = `img${cont_imgs}`
         btn_eliminar.className = "mt-2 bg-white hover:bg-red-500 hover:text-white hover:font-bold cursor-pointer"
+        
         btn_eliminar.onclick = () => quitarImagen(div_img_container.id)
         btn_eliminar.textContent = "Quitar Imagen"
 
         img_etiquetas.type = "text"
         img_etiquetas.id = `img${cont_imgs}_etiquetas`
+        img_etiquetas.name = "etiquetasImg"
         img_etiquetas.className = "bg-white w-full text-[15px] mt-2 p-1"
         img_etiquetas.placeholder = "Agregar etiquetas (entre 1 y 7, y un maximo de 25 caracteres cada una)"
         //class="bg-white w-full text-[15px] mt-2 p-1"
@@ -219,72 +238,61 @@ function enviarFormulario(event) {
     event.preventDefault()
     console.log("FORMULARIO")
 
+    const idPost = parseInt(document.querySelector("input").id)
     const titulo = document.getElementById("titulo").value
     const descripcion = document.getElementById("descripcion").value
     const imagenes = []
     let postEtiquetas = document.getElementById("etiquetas").value.trim()
     postEtiquetas = postEtiquetas.split(" ")
+    console.log(idPost)
     if (img_preview.hasChildNodes()) {
         for (let a of img_preview.children) {
+
+            const inputIdImg = a.querySelector('input[name="idImagen"]')
+
             const name = a.id
 
-            const src = a.childNodes[0].querySelector("#img_loaded").src
+            let src
 
-            let arrImgTags = a.childNodes[2].value.trim()
-            arrImgTags = arrImgTags.split(" ")
+            let arrImgTags = a.querySelector('input[name="etiquetasImg"]').value.trim().split(" ")
+   
+            let divLicencia = a.querySelector(".licencia")
 
-            //Obtener div con checkbox y label para "Licencia"
-            let checkLicencia = a.childNodes[3].querySelector(".licencia").querySelector(".item_licencia")
+            let checkLicencia
+            
+            let checkTextoPersonalizado
 
-            //Obtener valor del checkbox de "Licencia"
-            checkLicencia = checkLicencia.querySelector('input[type="checkbox"]').checked
+            let input
 
-            //Obtener div con checkbox y label para "Texto Personalizado"
-            let checkTextoPersonalizado = a.childNodes[3].querySelector(".licencia").querySelector(".item_texto_personalizado")
+            if(divLicencia){
 
-            //Obtener valor del checkbox de "Texto Personalizado"
-            checkTextoPersonalizado = checkTextoPersonalizado.querySelector('input[type="checkbox"]').checked
+                //Obtener div con checkbox y label para "Licencia"
+                checkLicencia = divLicencia.querySelector(".item_licencia")
+                
+                //Obtener valor del checkbox de "Licencia"
+                checkLicencia = checkLicencia.querySelector('input[type="checkbox"]').checked
+                
+                //Obtener div con checkbox y label para "Texto Personalizado"
+                checkTextoPersonalizado = divLicencia.querySelector(".item_texto_personalizado")
+                
+                //Obtener valor del checkbox de "Texto Personalizado"
+                checkTextoPersonalizado = checkTextoPersonalizado.querySelector('input[type="checkbox"]').checked
+                
+                //Obtener input del "Texto Personalizado"
+                input = a.querySelector('input[name="inputText_texto_personalizado"]')
+                
+                //Obtener valor contenido en el input
+                input = input.value
 
-            //Obtener input del "Texto Personalizado"
-            let input = a.childNodes[3].querySelector('input[type="text"]')
-
-            //Obtener valor contenido en el input
-            input = input.value
-
-            if (checkLicencia && !checkTextoPersonalizado) {
-                input = "fotaza2"
+                if (checkLicencia && !checkTextoPersonalizado) {
+                    input = "fotaza2"
+                }
             }
-            /* 
-                 //Obtener div con checkbox y label para "Licencia"
-                 let checkLicencia = a.childNodes[3].querySelector(".licencia").querySelector(".item_licencia")
- 
-                 //Obtener valor del checkbox de "Licencia"
-                 checkLicencia = checkLicencia.querySelector('input[type="checkbox"]').checked
-                 --------------------------------------------------------------------------------------------------------------------
-                 //Obtener div con checkbox y label para "Texto Personalizado"
-                 let checkTextoPersonalizado = a.childNodes[3].querySelector(".licencia").querySelector(".item_texto_personalizado")
- 
-                 //Obtener valor del checkbox de "Texto Personalizado"
-                 checkTextoPersonalizado = checkTextoPersonalizado.querySelector('input[type="checkbox"]').checked
-                 --------------------------------------------------------------------------------------------------------------------
-                 //Obtener input del "Texto Personalizado"
-                 let input = a.childNodes[3].querySelector('input[type="text"]')
- 
-                 //Obtener valor contenido en el input
-                 input = input.value                
-                 =============================================================================================================
-                 
-                 outputs de ejemplo
-                 console.log("checkLicencia --> " + checkLicencia)
-                 OUTPUT = "checkLicencia --> false"
- 
-                 console.log("checkTextoPersonalizado --> " + checkTextoPersonalizado)
-                 OUTPUT = "checkTextoPersonalizado --> false"
-                 
-                 console.log("input --> " + input)
-                 OUTPUT = "input --> asddasdasd"
-            */
+
+            src = a.querySelector("#img_loaded").src
+
             imagenes.push({
+                idImg: inputIdImg ? parseInt(inputIdImg.value) : undefined,
                 img_name: name,
                 img_src: src,
                 img_tags: arrImgTags,
@@ -293,23 +301,56 @@ function enviarFormulario(event) {
             })
         }
         const bodyData = {
+            idPost: idPost,
             formTitle: titulo,
             formDescription: descripcion,
             formImages: imagenes,
-            formPostTags: postEtiquetas
+            formPostTags: postEtiquetas,
         }
-        fetch(form.action, {
-            method: "post",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(bodyData)
-        })
+
+        if(form.id === "subirPost"){  
+
+            fetch(form.action, {
+                method: "post",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(bodyData)
+            })
+            .then(async res => {
+                const { msj } = await res.json()
+                if (!res.ok) throw new Error(data.msg)
+                return data
+            })    
             .then(() => {
+                console.log(data.msg)
                 window.location.assign("/")
             }).catch((err) => {
                 console.error(err)
             })
+
+        } else if(form.id === "editarPost"){
+
+            fetch(form.action, {
+                method: "post",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(bodyData)
+            })
+            .then(async res => {
+                const data = await res.json()          // { msgExito: "Publicación actualizada" } o  msjError: error.status ? error.message : "Error al guardar los cambios"
+                if (!res.ok) throw new Error(data.msjStatusError) 
+                return data
+            })
+            .then(data  => {
+                sessionStorage.setItem("msj", data.msj200Exito)
+                window.location.assign("/usuarioPerfil/posts")
+            }).catch((err) => {
+                console.error(err)
+            })
+
+        }
         /*
         .then(() => {
             window.location.assign("/")
@@ -317,8 +358,34 @@ function enviarFormulario(event) {
             console.error(err)
         })
         */
-    }
+    } 
 }
 
+function display_msj(tipo_msj, data = undefined) {
+    let div_msj = document.createElement("div")
 
-//button(type="button" class="text-[30px] font-bold bg-red-400 px-7 cursor-pointer") Quitar Imagen
+    if (tipo_msj === "guardar_publicación_favoritos") {
+
+        div_msj.className = "mb-3 bg-green-600 px-5 py-2 font-semibold"
+        div_msj.textContent = "Publicación guardada en Favoritos"
+
+    } 
+    let posición_msj = document.body.querySelector(".msj")
+
+    posición_msj.appendChild(div_msj)
+
+    //Dispara el mensaje creado y desaparece luego de 4 segundos
+    let cont = 4
+
+    const msj_temporizador = setInterval(() => {
+
+        if (cont > 0) {
+            cont--;
+        } else {
+            clearInterval(msj_temporizador);
+
+            posición_msj.removeChild(div_msj)
+        }
+
+    }, 1000);
+}

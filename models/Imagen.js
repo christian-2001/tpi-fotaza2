@@ -33,7 +33,7 @@ Imagen.init(
 
         extension: {
             type: DataTypes.STRING,
-            allowNull: false
+            allowNull: true
         },
 
         cant_votaciones: {

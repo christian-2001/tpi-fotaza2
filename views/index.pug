@@ -133,13 +133,16 @@ block content
                         a.url_post(href=`/post/${val.id_post}/${val.Imagens.length - val.Imagens.length}` class="cursor-pointer hover:text-3xl") 
                             h1 #{val.titulo}
                     .post_descripcion(class="mt-5 text-1xl")
-                        p #{val.descripcion}
+                        p= (val.descripcion ? val.descripcion : "Esta publicación no cuenta con una descripción")
                     .post_etiquetas(class="mt-2")
-                        p Etiquetas:
-                            form(action="/buscar" method="get") 
-                                each val2 in val.Etiqueta
-                                    label(for=`${val2.nom_etiqueta}`)
-                                        button(type="submit" name="etiqueta" id="etiqueta" value=`${val2.nom_etiqueta}` class="cursor-pointer hover:text-blue-500/50 font-bold text-blue-600 mr-[3px]") ##{val2.nom_etiqueta} 
+                        if val.Etiqueta.length > 0
+                            p Etiquetas:
+                                form(action="/buscar" method="get") 
+                                    each val2 in val.Etiqueta
+                                        label(for=`${val2.nom_etiqueta}`)
+                                            button(type="submit" name="etiqueta" id="etiqueta" value=`${val2.nom_etiqueta}` class="cursor-pointer hover:text-blue-500/50 font-bold text-blue-600 mr-[3px]") ##{val2.nom_etiqueta} 
+                        else
+                            p Etiquetas: Ninguna
                     .post_imagenes(class="bg-gray-400 border-[1px] border-gray-400/50")
                         if val.Imagens.length > 1
                             .imagenes(class="grid grid-cols-2 gap-[1px]")

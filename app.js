@@ -49,6 +49,8 @@ app.use("/usuarioPerfil", authUserHome, ProfileRoutes)
 
 app.use("/subirPost", authUserHome, postRoutes)
 
+app.use("/editarPost", authUserHome, postRoutes)
+
 app.use("/post", authUserHome, UserPostRoutes)
 
 app.use("/imagen", authUserHome, imageRoutes)

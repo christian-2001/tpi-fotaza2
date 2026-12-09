@@ -73,12 +73,12 @@ export async function mostrarPerfilUsuario(req, res) {
             ]
         })
 
-        const publicaciones = await getPosts(usuarioPerfil);
+        const publicaciones = await getPosts(usuarioPerfil.id_usuario);
         const seguidores = await getFollowers(usuarioPerfil);
         const seguidos = await getFollowing(usuarioPerfil);
         const postsFollowing = await getPostsFollowing(seguidos)
         const favoritos = await getPostsFavoritos(usuarioPerfil)
-        const postsDenunciados = await getpostsDenunciados(usuarioPerfil)
+        const postsDenunciados = await getpostsDenunciados(usuarioPerfil.id_usuario)
         const cantPostsDadasDeBaja = await getcantPostsDadasDeBaja(usuarioPerfil)
         
         //Armar array con comentarios denunciados sin repetir
@@ -470,17 +470,17 @@ export async function mostrarVistaResultadoDenuncia(req, res){
     })
 }
 
-async function getPosts(usuario) {
+async function getPosts(_idUsuario) {
     const publicaciones = await Publicacion.findAll({
 
         where: {
-            id_usuario: usuario.id_usuario,
+            id_usuario: _idUsuario,
             estado: "activa"
         },
 
         include: [
             { model: Usuario, required: true },
-            { model: Etiqueta, required: true },
+            { model: Etiqueta },
             { model: Imagen, required: true },
         ]
     })
@@ -602,11 +602,11 @@ async function getPostsColección(_nombre_colección, _id_usuario) {
     return posts
 }
 
-async function getpostsDenunciados(usuario) {
+async function getpostsDenunciados(_idUsuario) {
 
     let posts = await Publicacion.findAll({
         where: {
-            id_usuario: usuario.id_usuario
+            id_usuario: _idUsuario
         },
 
         include: [
