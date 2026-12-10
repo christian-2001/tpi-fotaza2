@@ -11,6 +11,7 @@ import { Op, Sequelize } from 'sequelize'
 import { Publicacion_Colecciones } from '../models/Publicacion_Colecciones.js'
 import { Motivo } from '../models/Motivo.js'
 import { DenunciaPublicacion } from '../models/DenunciaPublicacion.js'
+import { Notificacion } from '../models/Notificacion.js'
 
 export async function pagIndex (req, res) {
     
@@ -112,6 +113,16 @@ export async function pagIndex (req, res) {
             ? eventos.push('denunciasDesestimadas')
             : ''
         
+        //Obtener notificaciones del usuario en sesión
+        const notificaciones = await Notificacion.findAll({
+            where: {
+                id_usuario_destinatario: req.user.id_usuario
+            }
+        })
+
+        //Extraer notificaciones no leidas
+        const notificacionesNuevas = notificaciones.filter(n => !n.notificacion_leida)
+
         res.render('index', {
             posts,
             contenido: "publicación",
@@ -129,7 +140,8 @@ export async function pagIndex (req, res) {
             postsDenunciados,
             postsDadasDeBaja,
             denunciasDesestimadas,
-            eventos
+            eventos,
+            notificacionesNuevas
         })
     } else if (req.user.estado === 'inactiva') {
         res.render('cuentaInhabilitada')
