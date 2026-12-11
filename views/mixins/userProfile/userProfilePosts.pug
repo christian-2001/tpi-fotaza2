@@ -9,10 +9,15 @@ mixin renderPosts(sección, postsSección, esFavorito, guardada, esDueño, posts
                             button(type="button" class="boton_opciones text-5xl hover:text-gray-300 cursor-pointer") ...
 
                         ul(class="opciones hidden absolute bg-gray-200 top-7 right-2 mt-2 z-10", id=`post${post.id_post}`)
-                            - const tieneInteres = post.Imagens.some(img => img.Interes.some(imgInteres => (imgInteres.estado === "activo" || imgInteres.estado === "en_negociacion")))
-                            - const estaDenunciada = postsDenunciados.some(pd => pd.id_post === post.id_post)
-                            - console.log(estaDenunciada)
-                            if esDueño
+                            - let tieneInteres
+                            - let estaDenunciada 
+                            
+                            if post.id_usuario === userSession.id
+                                - tieneInteres = post.Imagens.some(img => img.Interes.some(imgInteres => (imgInteres.estado === "activo" || imgInteres.estado === "en_negociacion")))
+                                if postsDenunciados.length > 0
+                                    - estaDenunciada = postsDenunciados.some(pd => pd.id_post === post.id_post)
+                            
+                            if esDueño && sección === "posts"
                                 if estaDenunciada
                                     li(id="btnEditarBloqueado", class="w-45 text-center py-[3px] border-black hover:bg-orange-400 cursor-not-allowed opacity-70 text-gray-700 border-b") Editar Publicación
                                 else
