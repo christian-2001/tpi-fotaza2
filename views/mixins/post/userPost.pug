@@ -4,16 +4,18 @@ mixin postForm(accion)
             a(href="/") Volver a Home
 
     .formContent(class="bg-orange-100 flex flex-col justify-center mx-100")
-        div(class="mx-10 mt-5 mb-10")
+        div(class="mx-10 mt-5 mb-5")
             if accion === "crear"
                 input(type="hidden", id=idPost)
-                form(action="/subirPost/", method="post", name="subirPost", id="subirPost", enctype="multipart/form-data") 
-                    label(for="titulo", class="text-[25px] font-bold") Titulo(Obligatorio)
+                p(class="text-[25px] text-center font-bold mb-3") Sube tu publicación
+
+                form(action="/subirPost", method="post", name="subirPost", id="subirPost", enctype="multipart/form-data") 
+                    label(for="titulo", class="text-[25px] font-semibold") Titulo(Obligatorio)
                     input(type="text", name="titulo", id="titulo", class="bg-white w-full text-[15px] p-1", placeholder="Que no este vacio, Empezar con mayuscula con o sin tilde y maximo de 100 caracteres")
 
                     div(class="mt-3")
-                        label(for="descripcion", class="text-[25px] font-bold") Descripcion(Opcional) 
-                        textarea(name="descripcion", id="descripcion", class="block bg-white text-[15px] px-1", rows="10", cols="140")
+                        label(for="descripcion", class="text-[25px] font-semibold") Descripcion(Opcional) 
+                        textarea(name="descripcion", id="descripcion", class="resize-none block bg-white text-[15px] px-1 min-h-25 w-full", placeholder="Maximo 300 caracteres")
 
                     #preview_text(class="mt-10 hidden text-[25px] text-center")
 
@@ -24,11 +26,11 @@ mixin postForm(accion)
                         label(for="img_file", id="img_file", class="text-white text-[25px] font-semibold bg-orange-400 py-1 px-5 hover:bg-orange-600 cursor-pointer") Click aqui para cargar sus imagenes 
 
                     div(class="mt-7 block")
-                        label(for="etiquetas", class="text-[25px] font-bold")  Agregar etiquetas a la publicación
+                        label(for="etiquetas", class="text-[25px] font-semibold")  Agregar etiquetas a la publicación
                         input(type="text", name="etiquetasPost", id="etiquetas", class="bg-white w-full text-[15px] mt-2 p-1", placeholder="Maximo 5 etiquetas, y un maximo de 25 caracteres cada una")
 
                     div(class="flex justify-center mt-5")
-                        button(type="submit", class="bg-green-600 text-white text-2xl font-semibold px-10 py-2 hover:bg-green-800 cursor-pointer") Publicar
+                        button(type="submit", class="bg-green-600 text-white text-2xl font-semibold px-5 py-2 hover:bg-green-800 cursor-pointer") Publicar
             
             else if accion === "editar"
                 input(type="hidden", id=idPost)
@@ -36,11 +38,11 @@ mixin postForm(accion)
 
                 form(action=`/usuarioPost/editarPost/${mapPublicacion.id_post}`, method="post", name="editarPost", id="editarPost", enctype="multipart/form-data")
                     label(for="titulo", class="text-[25px] font-bold") Titulo
-                    input(type="text", name="titulo", id="titulo", class="bg-white w-full text-[15px] p-1", value=mapPublicacion.titulo)
+                    input(type="text", name="titulo", id="titulo", class="bg-white w-full text-[15px] p-1", value=mapPublicacion.titulo, placeholder="Que no este vacio, Empezar con mayuscula con o sin tilde y maximo de 100 caracteres")
                 
                     div(class="mt-3")
                         label(for="descripcion", class="text-[25px] font-bold") Descripcion
-                        textarea(name="descripcion", id="descripcion", class="block bg-white text-[15px] px-1", rows="10", cols="140")=mapPublicacion.descripcion
+                        textarea(name="descripcion", id="descripcion", class="resize-none block bg-white text-[15px] px-1 min-h-25 w-full", placeholder="Maximo 300 caracteres")=mapPublicacion.descripcion
 
                     p(class="mt-5 text-[25px] text-center font-semibold") Agregar, quitar o editar imagenes
                     //-
@@ -76,8 +78,8 @@ mixin postForm(accion)
 
                     div(class="mt-7 block")
                         label(for="etiquetas", class="text-[25px] font-bold") Modificar etiquetas de la publicación(Maximo 5 etiquetas, y un maximo de 25 caracteres cada una)
-                        input(type="text", name="etiquetas", id="etiquetas", class="bg-white w-full text-[15px] mt-2 p-1", value=etiquetasPost)
+                        input(type="text", name="etiquetas", id="etiquetas", class="bg-white w-full text-[15px] mt-2 p-1", value=etiquetasPost, placeholder="Maximo 5 etiquetas, y un maximo de 25 caracteres cada una")
 
                     div(class="flex justify-center mt-5 gap-5")
-                        button(type="submit", class="bg-green-600 text-white text-2xl font-semibold px-10 py-2 hover:bg-green-800 cursor-pointer") Guardar cambios
-                        a(href="/usuarioPerfil/posts", class="bg-red-600 text-white text-2xl font-semibold px-10 py-2 hover:bg-red-800 cursor-pointer") Cancelar
+                        button(type="submit", class="bg-green-600 text-white text-2xl font-semibold px-5 py-2 hover:bg-green-800 cursor-pointer") Guardar cambios
+                        a(href="/usuarioPerfil/posts", class="bg-red-600 text-white text-2xl font-semibold px-5 py-2 hover:bg-red-800 cursor-pointer") Cancelar

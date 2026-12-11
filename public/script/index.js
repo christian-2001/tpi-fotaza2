@@ -10,6 +10,13 @@ let post_menu_all2 = document.querySelectorAll('.opciones2') //--> Obtiene todos
 
 const div_crearDenuncia = document.querySelector(".div_crearDenuncia")
 let postDenuncia
+
+const msj = sessionStorage.getItem("msj")
+
+if(msj){
+    display_msj(msj)
+    sessionStorage.removeItem("msj")
+}
 //Listado de motivos disponibles para seleccionar al realizar una denuncia a una publicación
 /*let motivos = [
     'Contenido sexual explícito o desnudos',
@@ -1191,21 +1198,36 @@ async function denunciarPublicación(post, form_denunciarPublicacion, div_crearD
 function display_msj (tipo_msj, data = undefined) {
     let div_msj = document.createElement('div')
 
-    if (tipo_msj === 'guardar_publicación_favoritos') {
-        div_msj.className = 'mb-3 bg-green-600 px-5 py-2 font-bold'
+    if(tipo_msj === "Publicacion subida exitosamente"){
+
+        div_msj.className = 'mb-3 bg-green-600 px-5 py-2 font-semibold'
+        div_msj.textContent = 'Publicación subida exitosamente'
+
+    } else if (tipo_msj === 'guardar_publicación_favoritos') {
+
+        div_msj.className = 'mb-3 bg-green-600 px-5 py-2 font-semibold'
         div_msj.textContent = 'Publicación guardada en Favoritos'
+
     } else if (tipo_msj === 'quitar_publicación_favoritos') {
-        div_msj.className = 'mb-3 bg-red-600 px-5 py-2 font-bold'
+
+        div_msj.className = 'mb-3 bg-red-600 px-5 py-2 font-semibold'
         div_msj.textContent = 'Publicación removida de Favoritos'
+
     } else if (tipo_msj === 'guardar_publicación_colección') {
-        div_msj.className = 'mb-3 bg-blue-600 px-5 py-2 font-bold'
+
+        div_msj.className = 'mb-3 bg-blue-600 px-5 py-2 font-semibold'
         div_msj.textContent = `Publicación guardada en ${data.nombreColección}`
+
     } else if (tipo_msj === 'quitar_publicación_colección') {
-        div_msj.className = 'mb-3 bg-red-600 px-5 py-2 font-bold'
+
+        div_msj.className = 'mb-3 bg-red-600 px-5 py-2 font-semibold'
         div_msj.textContent = `Publicación removida de ${data.nombreColección}`
+
     } else if (tipo_msj === 'denunciaPublicaciónExistente') {
-        div_msj.className = 'mb-3 bg-red-600 px-5 py-2 font-bold'
+
+        div_msj.className = 'mb-3 bg-red-600 px-5 py-2 font-semibold'
         div_msj.textContent = 'Ya denunciaste esta publicación'
+
     }
 
     let posición_msj = document.body.querySelector('.msj')

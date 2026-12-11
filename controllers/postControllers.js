@@ -1,4 +1,5 @@
 import { v2 as cloudinary } from "cloudinary"
+import { validarPost } from "../validations/postValidator/postValidator.js"
 import { Imagen } from "../models/Imagen.js"
 import { Publicacion } from "../models/Publicacion.js"
 import { Etiqueta } from "../models/Etiqueta.js"
@@ -23,6 +24,27 @@ export async function subirPost(req, res) {
     const f_post_etiquetas = req.body.formPostTags
 
     try {
+        //Validación con Zod
+        const postValidado = validarPost({
+            title: f_titulo.trim(),
+            description: f_descripcion.trim(),
+            images: f_imagenes.map((img) => ({
+                tags: img.img_tags,
+                license: img.copyright,
+                customText: img.customText,
+            })),
+            postTags: f_post_etiquetas
+        })
+        
+        if (postValidado.success === false) {
+            const arr_errores = Object.values(postValidado.errors).flat()
+
+            return res.status(400).json({
+                erroresPost: arr_errores
+            })
+        }
+        //Validación con Zod
+
         //Crear publicacion
         const nuevaPublicacion = await Publicacion.create({
             titulo: f_titulo,
@@ -75,7 +97,7 @@ export async function subirPost(req, res) {
         }
 
         // Redirigir a Home
-        return res.redirect("/")
+        return res.status(200).json({ msj: "Publicacion subida exitosamente" })
 
     } catch (error) {
         console.error("Error al subir la publicacion:", error)
@@ -150,6 +172,27 @@ export async function guardarCambiosPost(req, res) {
     const f_post_etiquetas = req.body.formPostTags
     const arrayPublicIds = [] //Guarda nombres de imágenes nuevas y subidas a Cloudinary utilizado para borrarlas en el acto en caso de ocurrir un error en alguna operación
     let transaccionConfirmada = false // Flag que cambia de valor si la transacción ha sido exitosa o se mantiene al ocurrir un error 
+
+    //Validacion con Zod
+    const postValidado = validarPost({
+        title: f_titulo.trim(),
+        description: f_descripcion.trim(),
+        images: f_imagenes.map((img) => ({
+            tags: img.img_tags,
+            license: img.copyright,
+            customText: img.customText,
+        })),
+        postTags: f_post_etiquetas
+    })
+    
+    if (postValidado.success === false) {
+        const arr_errores = Object.values(postValidado.errors).flat()
+        console.log(arr_errores)
+        return res.status(400).json({
+            erroresPost: arr_errores
+        })
+    }
+    //Validacion con Zod
 
     try {
         // La transacción devuelve los public_id siendo los nombres de la imagenes borradas en la BD

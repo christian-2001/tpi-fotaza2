@@ -281,11 +281,14 @@ for (const p of posts) {
     }
     let formBorrarPost = p.querySelector('form[name="formBorrarPost"]')
     
-    
+    let div_confirmarAccion
+    let btnCancelarBorrado
+    let btnConfirmarBorrado
+
     if(formBorrarPost){
-        let div_confirmarAccion = formBorrarPost.querySelector(".confirmarAccion")
-        let btnCancelarBorrado = div_confirmarAccion.querySelector("#cancelar")
-        let btnConfirmarBorrado = div_confirmarAccion.querySelector("#confirmar")
+        div_confirmarAccion = formBorrarPost.querySelector(".confirmarAccion")
+        btnCancelarBorrado = div_confirmarAccion.querySelector("#cancelar")
+        btnConfirmarBorrado = div_confirmarAccion.querySelector("#confirmar")
     }
 
     let btnEditarPostBloqueado = p.querySelector("#btnEditarBloqueado")

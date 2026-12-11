@@ -119,7 +119,7 @@ function manejarImagenes(files, event) {
 
         labelCheck_texto_personalizado.for = "check_texto_personalizado"
         labelCheck_texto_personalizado.className = "font-bold text-gray-400"
-        labelCheck_texto_personalizado.textContent = 'Texto Personalizado (hasta 15 caracteres) (Si usted deja la casilla vacía, se generará la marca de agua con el texto "fotaza2" por defecto)'
+        labelCheck_texto_personalizado.textContent = 'Texto Personalizado (hasta 25 caracteres) (Si usted deja la casilla vacía, se generará la marca de agua con el texto "fotaza2" por defecto)'
 
         label_inputText_texto_personalizado.for = "inputText_texto_personalizado"
 
@@ -237,6 +237,8 @@ function quitarImagen(div) {
 function enviarFormulario(event) {
     event.preventDefault()
     console.log("FORMULARIO")
+    
+
 
     const idPost = parseInt(document.querySelector("input").id)
     const titulo = document.getElementById("titulo").value
@@ -307,8 +309,52 @@ function enviarFormulario(event) {
             formImages: imagenes,
             formPostTags: postEtiquetas,
         }
-
+        
         if(form.id === "subirPost"){  
+
+            
+            fetch(form.action, {
+                method: "post",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(bodyData)
+            })
+            .then(async res => {
+                const data = await res.json()
+                if (!res.ok) {
+                    const error = new Error("Datos inválidos")
+                    error.errores = data.erroresPost || ["Ocurrió un error"]
+                    throw error
+                }
+                return data
+            })
+            .then(data => {
+                
+                console.log("Publicación subida")
+                
+                sessionStorage.setItem("msj", data.msj)
+                window.location.assign("/")
+            })
+            .catch((err) => {
+                
+                const div_errores = document.querySelector(".erroresPost")
+                const lista = div_errores.querySelector("ul")
+                lista.innerHTML = ""
+                
+                const mensajes = err.errores || [err.message]
+                mensajes.forEach(msg => {
+                    const li = document.createElement("li")
+                    li.className = "my-2 text-red-600 font-bold"
+                    li.textContent = `(*)${msg}`
+                    lista.appendChild(li)
+                })
+
+                div_errores.classList.remove("hidden")
+                div_errores.scrollIntoView({ behavior: "smooth" }) 
+            })
+
+        } else if(form.id === "editarPost"){
 
             fetch(form.action, {
                 method: "post",
@@ -318,15 +364,93 @@ function enviarFormulario(event) {
                 body: JSON.stringify(bodyData)
             })
             .then(async res => {
-                const { msj } = await res.json()
-                if (!res.ok) throw new Error(data.msg)
+                
+                const data = await res.json()
+                if (!res.ok) {
+                    const error = new Error("Datos inválidos")
+                    error.errores = data.erroresPost || ["Ocurrió un error"]
+                    throw error
+                }
                 return data
-            })    
+            })
+            .then(data  => {
+                sessionStorage.setItem("msj", data.msj200Exito)
+                window.location.assign("/usuarioPerfil/posts")
+            })
+            .catch((err) => {
+                
+                const div_errores = document.querySelector(".erroresPost")
+                const lista = div_errores.querySelector("ul")
+                lista.innerHTML = ""
+
+                const mensajes = err.errores || [err.message]
+                mensajes.forEach(msg => {
+                    const li = document.createElement("li")
+                    li.className = "my-2 text-red-600 font-bold"
+                    li.textContent = `(*)${msg}`
+                    lista.appendChild(li)
+                })
+
+                div_errores.classList.remove("hidden")
+                div_errores.scrollIntoView({ behavior: "smooth" }) 
+            })
+
+        }
+        /*
+        .then(() => {
+            window.location.assign("/")
+        }).catch((err) => {
+            console.error(err)
+        })
+        */
+    } else {
+        
+        const bodyData = {
+            idPost: !isNaN(idPost) ? idPost : undefined,
+            formTitle: titulo,
+            formDescription: descripcion,
+            formImages: imagenes,
+            formPostTags: postEtiquetas,
+        }
+
+        if(form.id === "subirPost"){  
+            
+            fetch(form.action, {
+                method: "post",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(bodyData)
+            })
+            .then(async res => {
+                const data = await res.json()
+                if (!res.ok) {
+                    const error = new Error("Datos inválidos")
+                    error.errores = data.erroresPost || ["Ocurrió un error"]
+                    throw error
+                }
+                return data
+            })
             .then(() => {
-                console.log(data.msg)
-                window.location.assign("/")
-            }).catch((err) => {
-                console.error(err)
+                
+                console.log("Publicación subida")
+            })
+            .catch((err) => {
+                
+                const div_errores = document.querySelector(".erroresPost")
+                const lista = div_errores.querySelector("ul")
+                lista.innerHTML = ""
+
+                const mensajes = err.errores || [err.message]
+                mensajes.forEach(msg => {
+                    const li = document.createElement("li")
+                    li.className = "my-2 text-red-600 font-bold"
+                    li.textContent = `(*)${msg}`
+                    lista.appendChild(li)
+                })
+
+                div_errores.classList.remove("hidden")
+                div_errores.scrollIntoView({ behavior: "smooth" }) 
             })
 
         } else if(form.id === "editarPost"){
@@ -340,25 +464,36 @@ function enviarFormulario(event) {
             })
             .then(async res => {
                 const data = await res.json()
-                if (!res.ok) throw new Error(data.msjStatusError) 
+                if (!res.ok) {
+                    const error = new Error("Datos inválidos")
+                    error.errores = data.erroresPost || ["Ocurrió un error"]
+                    throw error
+                } 
                 return data
             })
             .then(data  => {
                 sessionStorage.setItem("msj", data.msj200Exito)
                 window.location.assign("/usuarioPerfil/posts")
-            }).catch((err) => {
-                console.error(err)
             })
+            .catch((err) => {
+                
+                const div_errores = document.querySelector(".erroresPost")
+                const lista = div_errores.querySelector("ul")
+                lista.innerHTML = ""
 
+                const mensajes = err.errores || [err.message]
+                mensajes.forEach(msg => {
+                    const li = document.createElement("li")
+                    li.className = "my-2 text-red-600 font-bold"
+                    li.textContent = `(*)${msg}`
+                    lista.appendChild(li)
+                })
+
+                div_errores.classList.remove("hidden")
+                div_errores.scrollIntoView({ behavior: "smooth" }) 
+            })
         }
-        /*
-        .then(() => {
-            window.location.assign("/")
-        }).catch((err) => {
-            console.error(err)
-        })
-        */
-    } 
+    }
 }
 
 function display_msj(tipo_msj, data = undefined) {

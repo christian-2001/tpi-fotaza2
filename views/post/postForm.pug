@@ -1,5 +1,6 @@
 extends ../layout.pug
 include ../mixins/post/userPost
+include ../mixins/login/erroresPost
 
 block metadata
     title Crear publicacion
@@ -7,9 +8,5 @@ block metadata
 block content
     body
         +postForm(accion)
-    
+        +erroresPost(erroresPost)
     script(src="/script/post/post.js" defer) 
-        
-
-            
-        

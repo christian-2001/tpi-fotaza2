@@ -19,6 +19,11 @@ export async function pagIndex (req, res) {
     
     //Publicaciones con: Titulo, Descripcion, Nombre del usuario, Fecha y hora de publicacion, Etiquetas, Imagenes
     const posts = await Publicacion.findAll({
+
+        where: {
+            estado: "activa"
+        },
+
         include: [
             { model: Usuario },
             { model: Etiqueta },
