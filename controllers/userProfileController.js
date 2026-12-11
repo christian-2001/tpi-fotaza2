@@ -600,7 +600,7 @@ async function getPostsColección(_nombre_colección, _id_usuario) {
 
         include: [
             { model: Usuario, required: true },
-            { model: Etiqueta, required: true },
+            { model: Etiqueta },
             { model: Imagen, required: true },
         ]
     })

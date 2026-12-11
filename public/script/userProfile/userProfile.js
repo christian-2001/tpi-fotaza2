@@ -10,9 +10,14 @@ let posición_msj = document.body.querySelector(".msj")
 let pag_body = document.querySelector("body")
 
 const msj = sessionStorage.getItem("msj")
+const objResult = JSON.parse(sessionStorage.getItem("objResult"))
+
+if(objResult){
+    display_msj(objResult.msj, objResult.data)
+    sessionStorage.removeItem("objResult")
+}
 
 if (msj) {
-    
     display_msj(msj)
     sessionStorage.removeItem("msj")
 }
@@ -218,15 +223,17 @@ for (const p of posts) {
     for (const li of post_menu2_lis) {
 
         const form = li.querySelector("form")
-        form.addEventListener("submit", (e) => {
-            e.preventDefault()
-
-            if (form.action.includes("/quitar-de-coleccion")) {
-                quitarPublicación_colección(form, p)
-            } else if (form.action.includes("/guardar-en-coleccion")) {
-                guardarPublicación_colección(form, p)
-            }
-        })
+        if(form){
+            form.addEventListener("submit", (e) => {
+                e.preventDefault()
+    
+                if (form.action.includes("/quitar-de-coleccion")) {
+                    quitarPublicación_colección(form, p)
+                } else if (form.action.includes("/guardar-en-coleccion")) {
+                    guardarPublicación_colección(form, p)
+                }
+            })
+        }
     }
 
     //Mostrar y ocultar menu al clickear los puntos suspensivos (...)
@@ -497,8 +504,14 @@ async function quitarPublicación_favoritos(post_menu, post, form_quitarFavorito
             //Creación del mensaje al momento de quitar una publicación como favorito
             let div_msj = document.createElement("div")
             let p_msj = document.createElement("p")
+            
+            console.log(form_quitarFavoritos)
 
-            div_msj.className = "mb-3 bg-red-600 px-5 py-2 font-bold"
+            sessionStorage.setItem("msj", "quitar_publicación_favoritos")
+            window.location.assign(window.location.pathname);
+
+            //==================================================================================================
+            /*div_msj.className = "mb-3 bg-red-600 px-5 py-2 font-bold"
             p_msj.textContent = "Publicación removida de Favoritos"
 
             div_msj.appendChild(p_msj)
@@ -556,7 +569,7 @@ async function quitarPublicación_favoritos(post_menu, post, form_quitarFavorito
 
                 //Ejecuta la Función que guarda publicación como favorito al enviar formulario
                 guardarPublicación_favoritos(post_menu, post, form_guardarFavoritos)
-            })
+            })*/
         }
     } catch (error) {
         console.error(`ERROR AL QUITAR LA PUBLICACIÓN --> ${error}`)
@@ -1196,7 +1209,7 @@ async function guardarPublicación_colección(form_colección, post) {
 
 //Función para quitar publicación de una colección
 async function quitarPublicación_colección(form_quitarPublicacion, post) {
-
+    console.log(form_quitarPublicacion.action)
     //Datos a enviar en la peticion POST
     const data = {
         postTitulo: post.querySelector(".post_titulo").textContent.trim(),
@@ -1216,12 +1229,19 @@ async function quitarPublicación_colección(form_quitarPublicacion, post) {
         const result = await res.json()
         postsColecciones = result.postsColecciones
 
+        const objResult = {
+            data,
+            msj: "quitar_publicación_colección"
+        }
+
         //Creación del mensaje al quitar publicación en una colección
-        const tipo_msj = "quitar_publicación_colección"
-        display_msj(tipo_msj, data)
+        sessionStorage.setItem("objResult", JSON.stringify(objResult))
+        window.location.assign(window.location.pathname);
+        //const tipo_msj = "quitar_publicación_colección"
+        //display_msj(tipo_msj, data)
 
         //Al quitar la publicación, reemplaza el bookmark lleno por uno hueco en la colección asociada
-        form_quitarPublicación_colección_replace(post, form_quitarPublicacion, form_quitarPublicacion.name)
+        //form_quitarPublicación_colección_replace(post, form_quitarPublicacion, form_quitarPublicacion.name)
 
     } catch (error) {
         console.error(`Ocurrió un error inesperado ${error}`)
