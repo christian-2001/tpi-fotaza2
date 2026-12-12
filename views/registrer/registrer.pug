@@ -10,45 +10,77 @@ block content
             a(href="/")
                 button(type="button" class="bg-white text-[20px] px-3 py-1 hover:bg-orange-400 hover:font-bold hover:text-white border-1 border-gray-400 cursor-pointer") Volver a Home
         .login_content(class="bg-gray-200 flex flex-col items-center justify-center mx-150 mb-10")
-            p(class="text-3xl font-bold block mt-5") Paso 1 de 2
 
-            p(class="text-3xl font-bold block mt-5") Ingrese los siguientes datos para crear su perfil
+            p(class="text-3xl font-semibold block mt-5 text-center px-5") Ingrese los siguientes datos para crear su perfil
             form(action=`${current_url}`, method="post" id="form_registrer" name="form_registrer")
                 div(class="flex flex-col mt-10 mb-7")
                 
+                    label(for="form_nombre" class="text-[25px]") Nombre de usuario para la pagina
+                    input(
+                        type="text",
+                        placeholder="Solo se permiten caracteres, numeros, guion bajo, puntos y que tenga entre 4 y 20 caracteres",
+                        title="Solo se permiten caracteres, numeros, guion bajo, puntos y que tenga entre 4 y 20 caracteres",
+                        name="form_nombre_usuario", 
+                        id="form_nombre_usuario", 
+                        class="text-sm text-gray-950 font-bold py-[5px] pl-2 bg-white block w-125 mb-4", 
+                        value=form_name ? form_name : "")
+
+
                     label(for="form_nombre" class="text-[25px]") Nombre
-                    input(type="text", name="form_nombre" id="form_nombre" class="text-1xl text-gray-950 font-bold py-[5px] pl-2 bg-white block w-125 mb-4" value=form_name ? form_name : "")
+                    input(
+                        type="text", 
+                        placeholder="Solo admite una mayúscula como primer carácter, el resto en minúscula y entre 4 y 20 caracteres", 
+                        title="Solo admite una mayúscula como primer carácter, el resto en minúscula y entre 4 y 20 caracteres",
+                        name="form_nombre" 
+                        id="form_nombre", 
+                        class="text-sm text-gray-950 font-bold py-[5px] pl-2 bg-white block w-125 mb-4", 
+                        value=form_name ? form_name : "")
                     
                     label(for="form_apellido" class="text-[25px]") Apellido
-                    input(type="text", name="form_apellido" id="form_apellido" class="text-1xl text-gray-950 font-bold  py-[5px] pl-2 bg-white block w-125 mb-4" value=form_last_name ? form_last_name : "")
+                    input(
+                        type="text", 
+                        placeholder="Solo admite una mayúscula como primer carácter, el resto en minúscula y entre 4 y 20 caracteres", 
+                        title="Solo admite una mayúscula como primer carácter, el resto en minúscula y entre 4 y 20 caracteres",
+                        name="form_apellido" 
+                        id="form_apellido", 
+                        class="text-sm text-gray-950 font-bold  py-[5px] pl-2 bg-white block w-125 mb-4", 
+                        value=form_last_name ? form_last_name : "")
 
                     label(for="form_fecha_nacimiento" class="text-[25px]") Fecha de Nacimiento
-                    input(type="date", name="form_fecha_nacimiento" id="form_fecha_nacimiento" class="text-1xl text-gray-950 font-bold pl-1 py-[5px] bg-white block w-125 mb-4" value=form_birthday ? form_birthday : "")
+                    input(type="date", name="form_fecha_nacimiento", id="form_fecha_nacimiento" class="text-sm text-gray-950 font-bold pl-1 py-[5px] bg-white block w-125 mb-4", value=form_birthday ? form_birthday : "")
                     
                     label(for="form_genero" class="text-[25px]") Genero
-                    select(name="form_genero" id="form_genero" class="text-1xl text-gray-500 font-bold py-[5px] pl-1 bg-white block w-125 mb-4")
+                    select(name="form_genero" id="form_genero", class="text-sm text-gray-500 font-bold py-[5px] pl-1 bg-white block w-125 mb-4")
                         option(value="genero_default" selected disabled) Genero
                             each val_genre in options_genre
                                 option(class="text-black" value= val_genre)= val_genre
                     
                     label(for="form_mail" class="text-[25px]") Mail
-                    input(type="text", name="form_mail" id="form_mail" class="text-1xl text-gray-950 font-bold py-[5px] pl-2 bg-white block w-125 mb-4" value=form_mail ? form_mail : "")
-
-                    label(for="form_tipodni" class="text-[25px]") Tipo de DNI
-                    select(name="form_tipodni" id="form_tipodni" class="text-1xl text-gray-500 font-bold py-[5px] pl-1 bg-white block w-125 mb-4")
-                        option(value="tipo_dni" selected disabled class=form_typedni ? "text-black": "") Tipo DNI
-                            each val_dni in options_dni
-                                option(class="text-black" value= val_dni)= val_dni
+                    input(type="text", placeholder="Ingrese un mail valido", name="form_mail" id="form_mail" class="text-sm text-gray-950 font-bold py-[5px] pl-2 bg-white block w-125 mb-4", value=form_mail ? form_mail : "")
+                    //-
+                        label(for="form_tipodni" class="text-[25px]") Tipo de DNI
+                        select(name="form_tipodni" id="form_tipodni" class="text-1xl text-gray-500 font-bold py-[5px] pl-1 bg-white block w-125 mb-4")
+                            option(value="tipo_dni" selected disabled class=form_typedni ? "text-black": "") Tipo DNI
+                                each val_dni in options_dni
+                                    option(class="text-black" value= val_dni)= val_dni
+                        
+                        label(for="form_dni" class="text-[25px]") Ingrese su numero de DNI
+                        input(type="text", name="form_dni" id="form_dni" class="text-1xl text-gray-950 font-bold py-[5px] pl-2 bg-white block w-125 mb-2" value=form_dni ? form_dni : "")
+                    label(for="form_contrasenia" class="text-[25px]") Ingrese su contraseña
+                    input(
+                        type="password", 
+                        placeholder="Debe tener al menos una minuscula, mayuscula, un numero, un caracter especial y entre 7 y 30 caracteres",
+                        title="Debe tener al menos una minuscula, mayuscula, un numero, un caracter especial y entre 7 y 30 caracteres",
+                        name="form_contrasenia" id="form_contrasenia" class="text-sm text-gray-950 font-bold py-[5px] pl-2 bg-white block w-125 mb-2", value=form_contrasenia ? form_contrasenia : "")
                     
-                    label(for="form_dni" class="text-[25px]") Ingrese su numero de DNI
-                    input(type="text", name="form_dni" id="form_dni" class="text-1xl text-gray-950 font-bold py-[5px] pl-2 bg-white block w-125 mb-2" value=form_dni ? form_dni : "")
-                      
-                   
+                    label(for="form_contrasenia_confirm" class="text-[25px]") Confirme su contraseña
+                    input(type="password", name="form_contrasenia_confirm" id="form_contrasenia_confirm" class="text-sm text-gray-950 font-bold py-[5px] pl-2 bg-white block w-125 mb-2", value=form_contrasenia_confirm ? form_contrasenia_confirm : "")
+
                 div(class="flex justify-center mb-5")
-                    a(href="/login" class="hover:text-blue-400") 
+                    a(href="/login" class="hover:text-blue-400 hover:underline") 
                         p(class="text-2xl") Inicia sesion si ya tiene una cuenta
                 div(class="flex justify-center mb-5")
-                    button(type="submit" class="border-none pl-20 pr-20 py-2 text-2xl bg-white font-bold hover:bg-orange-500 hover:text-white") Continuar
+                    button(type="submit" class="border-none px-10 py-2 text-2xl bg-white font-semibold hover:bg-orange-500 hover:text-white cursor-pointer") Continuar
         if error
             +error_form1(error)
         if msg

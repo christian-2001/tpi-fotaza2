@@ -24,8 +24,30 @@ Usuario.init(
             unique: "UsuarioUnico",
         },
 
+        nombre: {
+            type: DataTypes.STRING(20),
+        },
+
+        apellido: {
+            type: DataTypes.STRING(20),
+        },
+
+        fecha_nacimiento: {
+            type: DataTypes.DATEONLY,
+        },
+
+        genero: {
+            type: DataTypes.STRING(20),
+        },
+
+        mail: {
+            type: DataTypes.STRING(),
+            unique: true,
+            allowNull: false
+        },
+
         contrasenia: {
-            type: DataTypes.STRING
+            type: DataTypes.STRING,
         },
 
         rol: {
@@ -53,14 +75,6 @@ Usuario.init(
             type: DataTypes.STRING,
             defaultValue: "activa"
         },
-
-        id_persona: {
-            type: DataTypes.INTEGER,
-            references: {
-                model: Persona,
-                key: "id_persona"
-            }
-        }
     },
 
     {

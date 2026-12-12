@@ -2,7 +2,7 @@ import sequelize from "../db/config.js";
 import { Comentario } from "./Comentario.js";
 import { Etiqueta } from "./Etiqueta.js";
 import { Imagen } from "./Imagen.js";
-import { Persona } from "./Persona.js";
+//import { Persona } from "./Persona.js";
 import { Publicacion } from "./Publicacion.js";
 import { Publicacion_Etiqueta } from "./Publicacion_Etiqueta.js";
 import { Usuario } from "./Usuario.js";
@@ -55,8 +55,8 @@ Publicacion.belongsTo(Usuario, { foreignKey: "id_usuario" })
 Usuario.hasMany(Colección, { foreignKey: "id_usuario"})
 Colección.belongsTo(Usuario, { foreignKey: "id_usuario"})
 
-Persona.hasMany(Usuario, { foreignKey: "id_persona" })
-Usuario.belongsTo(Persona, { foreignKey: "id_persona" })
+/*Persona.hasMany(Usuario, { foreignKey: "id_persona" })
+Usuario.belongsTo(Persona, { foreignKey: "id_persona" })*/
 
 Publicacion.hasMany(Imagen, { foreignKey: "id_post" })
 Imagen.belongsTo(Publicacion, { foreignKey: "id_post" })

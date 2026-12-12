@@ -67,10 +67,6 @@ export async function mostrarPerfilUsuario(req, res) {
             where: {
                 id_usuario: usuarioPerfil.id_usuario
             },
-
-            include: [
-                { model: Persona, required: true }
-            ]
         })
 
         const publicaciones = await getPosts(usuarioPerfil.id_usuario);
@@ -180,7 +176,7 @@ export async function mostrarPerfilUsuario(req, res) {
         res.render("./userProfile/userProfile", {
             sección,
             usuario: usuarioPerfil,
-            perfilDescripción: perfilDescripción.Persona,
+            perfilDescripción: perfilDescripción,
             esDueño,
             posts: publicaciones,
             seguidores,
@@ -547,7 +543,11 @@ async function getPostsFollowing(seguidos) {
 
 async function getPostsFavoritos(usuario) {
 
-    const id_userFavoritos = await Favoritos.findByPk(usuario.id_usuario)
+    const id_userFavoritos = await Favoritos.findOne({
+        where: {
+            id_usuario: usuario.id_usuario
+        }
+    })
 
     const publicaciones = await Publicacion.findAll({
 

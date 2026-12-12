@@ -8,7 +8,7 @@ const tipoDNI_select = document.getElementById("form_tipodni")
 genero_select.addEventListener("change", cambiar_color_select1)
 
 //Cuando elijo un tipo de DNI el color del texto cambia a negro
-tipoDNI_select.addEventListener("change", cambiar_color_select2)
+//tipoDNI_select.addEventListener("change", cambiar_color_select2)
 
 function cambiar_color_select1() {
     //Cambia el color del select al elegir una de varias opciones    

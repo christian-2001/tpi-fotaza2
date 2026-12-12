@@ -13,15 +13,10 @@ export async function authLogin(req, res) {
     contrasenia = contrasenia.trim()
 
     try {
-        const perfil = await Persona.findOne({
-            where: {
-                mail: mail
-            }
-        })
 
         const user = await Usuario.findOne(({
             where: {
-                id_persona: perfil.id_persona
+                mail: mail
             }
         }))
 
