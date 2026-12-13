@@ -18,6 +18,7 @@ import { Notificacion } from "../models/Notificacion.js"
 import { Interes } from "../models/Interes.js"
 import { Chat } from "../models/Chat.js"
 import { Motivo } from "../models/Motivo.js"
+import { validarNombreColeccion } from "../validations/coleccionValidator/coleccionValidator.js"
 
 
 export async function mostrarPerfilUsuario(req, res) {
@@ -267,13 +268,27 @@ export async function eliminarFollow(req, res) {
 export async function modificarColeccion(req, res) {
 
     let { id_usuario, sección, userColeccion } = req.params
-    let { nombreViejo, nombreNuevo } = req.body.data
-
+    //let { nombreViejo, nombreNuevo } = req.body.data
+    let nombreNuevo = req.body.data
+    
     let colección = await Colección.findOne({
         where: {
             nombre_colección: userColeccion
         }
     })
+
+    //Validación con zod
+    const validate_result = validarNombreColeccion({
+        nombre: nombreNuevo.trim()
+    })
+
+    if (validate_result.success === false) {
+        //flattenError ya devuelve arrays por campo, los juntamos en uno solo
+        let arr_errores = Object.values(validate_result.errors).flat()
+
+        return res.status(400).json({ error: arr_errores })
+    }
+    //Validación con zod
 
     if (colección) {
         await Colección.update(
@@ -293,9 +308,12 @@ export async function modificarColeccion(req, res) {
 export async function borrarColecciones(req, res) {
     let arrayColecciones = req.body.data
 
+    //Tambien borra registros en la tabla "Publicacion_Colecciones"
     try {
         await Colección.destroy({
             where: {
+                id_usuario: req.user.id_usuario,
+                
                 nombre_colección: {
                     [Op.in]: arrayColecciones
                 }

@@ -20,7 +20,7 @@ mixin home(query = undefined)
                             p= userSession.user_name
 
                         div(class="relative px-2 py-2")
-                            if notificacionesNuevas.length > 0
+                            if notificacionesNuevas && notificacionesNuevas.length > 0
                                 div(class="absolute bg-green-600 rounded-4xl w-5 right-0 top-0 text-center text-white font-bold")
                                     p(class="text-[11px] py-[1px]")=notificacionesNuevas.length
                             

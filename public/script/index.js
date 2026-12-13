@@ -501,12 +501,14 @@ async function vista_crearColeccion (post_menu, post, post_menu2) {
 
     let input_colección = document.createElement('input')
     input_colección.name = 'nombreColeccion'
+    input_colección.placeholder = 'Maximo 25 caracteres, no ingresar un numero como primer caracter'
+    input_colección.title = 'Maximo 25 caracteres, no ingresar un numero como primer caracter'
     input_colección.id = 'nombreColeccion'
     input_colección.size = 50
     input_colección.maxLength = 50
     input_colección.type = 'text'
     input_colección.className =
-        'block w-fit p-1 border focus:ring-3 focus:ring-orange-500 focus:outline-none focus:border-none'
+        'block w-fit p-1 text-sm border focus:ring-3 focus:ring-orange-500 focus:outline-none focus:border-none'
 
     let div_btnConfirmar = document.createElement('div')
     div_btnConfirmar.className = 'confirmar flex justify-center mt-6'
@@ -519,6 +521,9 @@ async function vista_crearColeccion (post_menu, post, post_menu2) {
     btnConfirmar.id = 'btn_confirmar'
     btnConfirmar.textContent = 'Confirmar'
 
+    let div_error = document.createElement("div")
+    div_error.className = "error_coleccion mt-5 text-red-600 hidden"
+
     div_crearColección.appendChild(div_content)
     div_content.appendChild(div_btnVolver)
     div_btnVolver.appendChild(btn_volver)
@@ -530,6 +535,8 @@ async function vista_crearColeccion (post_menu, post, post_menu2) {
     form_crearColección.appendChild(div_btnConfirmar)
     div_btnConfirmar.appendChild(label_btnConfirmar)
     label_btnConfirmar.appendChild(btnConfirmar)
+
+    form_crearColección.appendChild(div_error)
 
     flecha.addEventListener('click', () => {
         pag_body.removeChild(div_crearColección)
@@ -631,44 +638,64 @@ async function nuevaColección (
         })
 
         const result = await res.json()
+        const errores = result.error
 
-        //Mensaje confirmando creación de la colección
-        div_content.innerHTML = ''
-        div_content.innerHTML = `<p class="p-3 text-3xl"> Se ha creado la colección exitosamente </p>
-        <div class="flex justify-center items-center text-2xl pt-2"> 
-            <label for="btn_salir"> 
-                <button type="button" class="cursor-pointer hover:font-bold" id="btn_salir"> Salir </button>
-            </label>
-        </div>`
+        if(errores){
+            const div_errores = form_crearColección.querySelector(".error_coleccion")
+            div_errores.innerHTML = ""
 
-        //Actualizamos el listado de colecciones del usuario autenticado
-        colecciones = result.userColecciones
+            errores.forEach(err => {
+                const p = document.createElement("p")
+                p.className = "py-2 px-5 text-center font-semibold bg-red-300/70"
+                p.textContent = `(*)${err}`
+                div_errores.appendChild(p)
+            })
 
-        //Renderiza listado de colecciones en el menu de opciones de la publicación al tocar el boton para salir del div que crea una colección
-        document.querySelector('#btn_salir').addEventListener('click', () => {
-            let li_colección = document.createElement('li')
-            li_colección.className = 'coleccion border-b-1 border-black'
-            let div_colección = document.createElement('div')
-            div_colección.className = 'flex justify-between items-center p-2'
-
-            let nombre_colección = document.createElement('p')
-            nombre_colección.className = 'mr-10'
-            nombre_colección.textContent =
-                result.nueva_colección.nombre_colección
-
-            li_colección.appendChild(div_colección)
-            div_colección.appendChild(nombre_colección)
-            post_menu2.appendChild(li_colección)
-
-            //Renderiza las colecciones del usuario junto con un bookmark hueco que permite guardar una publicación en una colección especifica
-            form_guardarPublicación_colección_render(
-                post,
-                result.nueva_colección.nombre_colección,
-                div_colección
-            )
-
-            div_crearColección.remove()
-        })
+            div_errores.classList.remove("hidden")
+            return false
+        } else {
+            //Mensaje confirmando creación de la colección
+            div_content.innerHTML = ''
+            div_content.innerHTML = `<p class="p-3 text-3xl"> Se ha creado la colección exitosamente </p>
+            <div class="flex justify-center items-center text-2xl pt-2"> 
+                <label for="btn_salir"> 
+                    <button type="button" class="cursor-pointer hover:font-bold" id="btn_salir"> Salir </button>
+                </label>
+            </div>`
+    
+            //Actualizamos el listado de colecciones del usuario autenticado
+            colecciones = result.userColecciones
+    
+            //Renderiza listado de colecciones en el menu de opciones de la publicación al tocar el boton para salir del div que crea una colección
+            document.querySelector('#btn_salir').addEventListener('click', () => {
+                
+                const msj = "nueva_colección_creada"
+                display_msj(msj)
+                
+                let li_colección = document.createElement('li')
+                li_colección.className = 'coleccion border-b-1 border-black'
+                let div_colección = document.createElement('div')
+                div_colección.className = 'flex justify-between items-center p-2'
+    
+                let nombre_colección = document.createElement('p')
+                nombre_colección.className = 'mr-10'
+                nombre_colección.textContent =
+                    result.nueva_colección.nombre_colección
+    
+                li_colección.appendChild(div_colección)
+                div_colección.appendChild(nombre_colección)
+                post_menu2.appendChild(li_colección)
+    
+                //Renderiza las colecciones del usuario junto con un bookmark hueco que permite guardar una publicación en una colección especifica
+                form_guardarPublicación_colección_render(
+                    post,
+                    result.nueva_colección.nombre_colección,
+                    div_colección
+                )
+    
+                div_crearColección.remove()
+            })
+        }
     } catch (error) {
         console.error(`Ocurrió un error inesperado ${error}`)
     }
@@ -1227,6 +1254,11 @@ function display_msj (tipo_msj, data = undefined) {
 
         div_msj.className = 'mb-3 bg-red-600 px-5 py-2 font-semibold'
         div_msj.textContent = 'Ya denunciaste esta publicación'
+
+    } else if (tipo_msj === "nueva_colección_creada"){
+
+        div_msj.className = "mb-3 bg-green-600 px-5 py-2 font-semibold"
+        div_msj.textContent = "Nueva colección creada exitosamente"
 
     }
 

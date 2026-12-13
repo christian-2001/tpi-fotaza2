@@ -12,6 +12,8 @@ import { Publicacion_Colecciones } from '../models/Publicacion_Colecciones.js'
 import { Motivo } from '../models/Motivo.js'
 import { DenunciaPublicacion } from '../models/DenunciaPublicacion.js'
 import { Notificacion } from '../models/Notificacion.js'
+import { validarNombreColeccion } from "../validations/coleccionValidator/coleccionValidator.js"
+
 
 export async function pagIndex (req, res) {
     
@@ -29,9 +31,8 @@ export async function pagIndex (req, res) {
             { model: Etiqueta },
             { model: Imagen, required: true }
         ],
-        order: [['fh_publicacion', 'DESC']]
     })
-
+    console.log(posts)
     //Renderiza index con contenido disponible para usuario anonimo
     if (!req.user) {
         res.render('index', {
@@ -227,6 +228,20 @@ export async function crearColección (req, res) {
     const id_userSession = req.user.id_usuario
 
     try {
+
+        //Validación con zod
+        const validate_result = validarNombreColeccion({
+            nombre: n_colección.trim()
+        })
+
+        if (validate_result.success === false) {
+            //flattenError ya devuelve arrays por campo, los juntamos en uno solo
+            let arr_errores = Object.values(validate_result.errors).flat()
+
+            return res.status(400).json({ error: arr_errores })
+        }
+        //Validación con zod
+
         const nueva_colección = await Colección.create({
             nombre_colección: n_colección,
             id_usuario: id_userSession

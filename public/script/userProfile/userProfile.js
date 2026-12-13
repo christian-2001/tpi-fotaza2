@@ -8,7 +8,7 @@ let div_interesados = document.querySelector(".listado_interesados")
 let div_mis_intereses = document.querySelector(".listado_mis_intereses")
 let posición_msj = document.body.querySelector(".msj")
 let pag_body = document.querySelector("body")
-
+debugger;
 const msj = sessionStorage.getItem("msj")
 const objResult = JSON.parse(sessionStorage.getItem("objResult"))
 
@@ -667,11 +667,13 @@ async function vista_crear_modificar_coleccion(acción = undefined, sección = u
 
         let input_colección = document.createElement("input")
         input_colección.name = "nombreColeccion"
+        input_colección.placeholder = 'Maximo 25 caracteres, no ingresar un numero como primer caracter'
+        input_colección.title = 'Maximo 25 caracteres, no ingresar un numero como primer caracter'
         input_colección.id = "nombreColeccion"
         input_colección.size = 50
         input_colección.maxLength = 50
         input_colección.type = "text"
-        input_colección.className = "block w-fit p-1 border focus:ring-3 focus:ring-orange-500 focus:outline-none focus:border-none"
+        input_colección.className = "block w-fit p-1 text-sm border focus:ring-3 focus:ring-orange-500 focus:outline-none focus:border-none"
 
         let div_btnConfirmar = document.createElement("div")
         div_btnConfirmar.className = "confirmar flex justify-center mt-6"
@@ -682,6 +684,9 @@ async function vista_crear_modificar_coleccion(acción = undefined, sección = u
         btnConfirmar.className = "px-5 py-1 hover:bg-blue-500 hover:text-white hover:font-bold cursor-pointer border"
         btnConfirmar.id = "btn_confirmar"
         btnConfirmar.textContent = "Confirmar"
+
+        let div_error = document.createElement("div")
+        div_error.className = "error_coleccion mt-5 text-red-600 hidden"
 
         div.appendChild(div_content)
         div_content.appendChild(div_btnVolver)
@@ -695,15 +700,18 @@ async function vista_crear_modificar_coleccion(acción = undefined, sección = u
         div_btnConfirmar.appendChild(label_btnConfirmar)
         label_btnConfirmar.appendChild(btnConfirmar)
 
+        form_crearColección.appendChild(div_error)
+
         flecha.addEventListener("click", () => {
             pag_body.removeChild(div)
+            
         })
 
         pag_body.appendChild(div)
 
         form_crearColección.addEventListener("submit", async (e) => {
             e.preventDefault()
-
+            
             httpPostColeccion(acción, sección, form_crearColección, post_menu, post, div, div_content, post_menu2)
         })
     } else if (acción === "modificar") {
@@ -720,12 +728,15 @@ async function vista_crear_modificar_coleccion(acción = undefined, sección = u
         label_Input.textContent = "Ingrese el nuevo nombre para su colección"
 
         let input_colección = document.createElement("input")
+
+        input_colección.placeholder = 'Maximo 25 caracteres, no ingresar un numero como primer caracter'
+        input_colección.title = 'Maximo 25 caracteres, no ingresar un numero como primer caracter'
         input_colección.name = "nuevo_nombreColeccion"
         input_colección.id = "nuevo_nombreColeccion"
         input_colección.size = 50
         input_colección.maxLength = 50
         input_colección.type = "text"
-        input_colección.className = "block w-fit p-1 border focus:ring-3 focus:ring-orange-500 focus:outline-none focus:border-none"
+        input_colección.className = "block w-fit p-1 text-sm border focus:ring-3 focus:ring-orange-500 focus:outline-none focus:border-none"
 
         let div_btnConfirmar = document.createElement("div")
         div_btnConfirmar.className = "confirmar flex justify-center mt-6"
@@ -736,6 +747,9 @@ async function vista_crear_modificar_coleccion(acción = undefined, sección = u
         btnConfirmar.className = "px-5 py-1 hover:bg-blue-500 hover:text-white hover:font-bold cursor-pointer border"
         btnConfirmar.id = "btn_confirmar"
         btnConfirmar.textContent = "Confirmar"
+
+        let div_error = document.createElement("div")
+        div_error.className = "error_coleccion mt-5 text-red-600 hidden"
 
         div.appendChild(div_content)
         div_content.appendChild(div_btnVolver)
@@ -748,6 +762,8 @@ async function vista_crear_modificar_coleccion(acción = undefined, sección = u
         form_modificarColección.appendChild(div_btnConfirmar)
         div_btnConfirmar.appendChild(label_btnConfirmar)
         label_btnConfirmar.appendChild(btnConfirmar)
+
+        form_modificarColección.appendChild(div_error)
 
         flecha.addEventListener("click", () => {
             pag_body.removeChild(div)
@@ -786,7 +802,7 @@ async function vista_borrar_coleccion() {
         <path d="M19 12H5" />
         <path d="M12 19l-7-7 7-7" />
     </svg>`
-
+    debugger;
     let form_borrarColección = document.createElement("form")
     form_borrarColección.action = window.location.href
     form_borrarColección.method = "post"
@@ -907,7 +923,9 @@ async function vista_borrar_coleccion() {
     div_content.appendChild(form_borrarColección)
 
     flecha.addEventListener("click", () => {
-        pag_body.removeChild(div)
+        debugger;
+        window.location.assign(window.location.pathname);
+        //pag_body.removeChild(div)
     })
 
     pag_body.appendChild(div)
@@ -970,6 +988,8 @@ async function httpPostColeccion(acción = undefined, sección = undefined, form
     let _nombreNuevo = (formColección.name === "form_modificarColeccion") ? formColección.querySelector("#nuevo_nombreColeccion").value : undefined
     let data
     let result
+    let res
+    let nueva_url
 
     try {
         if (acción === "crear") {
@@ -977,8 +997,7 @@ async function httpPostColeccion(acción = undefined, sección = undefined, form
             data = formColección.querySelector("#nombreColeccion").value
 
             //Fetch con POST
-
-            const res = await fetch(formColección.action, {
+            res = await fetch(formColección.action, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -988,43 +1007,96 @@ async function httpPostColeccion(acción = undefined, sección = undefined, form
             })
 
             result = await res.json()
+            const errores = result.error
+            
+            if(errores){
+                
+                const div_errores = formColección.querySelector(".error_coleccion")
+                div_errores.innerHTML = ""
 
-            //Mensaje confirmando creación de la colección
-            div_content.innerHTML = ""
-            div_content.innerHTML =
-                `<p class="p-3 text-3xl"> Se ha creado la colección exitosamente </p>
-            <div class="flex justify-center items-center text-2xl pt-2"> 
-                <label for="btn_salir"> 
-                    <button type="button" class="cursor-pointer hover:font-bold" id="btn_salir"> Salir </button>
-                </label>
-            </div>`
+                errores.forEach(err => {
+                    const p = document.createElement("p")
+                    p.className = "py-2 px-5 text-center font-semibold bg-red-300/70"
+                    p.textContent = `(*)${err}`
+                    div_errores.appendChild(p)
+                })
 
-            //Actualizamos el listado de colecciones del usuario autenticado
-            colecciones = result.userColecciones
+                div_errores.classList.remove("hidden")
+                return false
+            } else {
+                    
+                //Mensaje confirmando creación de la colección
+                div_content.innerHTML = ""
+                div_content.innerHTML =
+                    `<p class="p-3 text-3xl"> Se ha creado la colección exitosamente </p>
+                <div class="flex justify-center items-center text-2xl pt-2"> 
+                    <label for="btn_salir"> 
+                        <button type="button" class="cursor-pointer hover:font-bold" id="btn_salir"> Salir </button>
+                    </label>
+                </div>`
+    
+                //Actualizamos el listado de colecciones del usuario autenticado
+                colecciones = result.userColecciones
+            }
 
         } else if (acción === "modificar") {
+            debugger;
+            //Fetch con POST
+            data = formColección.querySelector("#nuevo_nombreColeccion").value
+            
+            res = await fetch(formColección.action, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
 
-            div_content.innerHTML = ""
-            div_content.innerHTML =
-                `<p class="p-3 text-3xl"> Se cambió de nombre exitosamente </p>
-            <div class="flex justify-center items-center text-2xl pt-2"> 
-                <label for="btn_salir"> 
-                    <button type="button" class="cursor-pointer hover:font-bold" id="btn_salir"> Salir </button>
-                </label>
-            </div>`
+                body: JSON.stringify({ data })
+            })
 
+            result = await res.json()
+            const errores = result.error
+
+            if(errores){
+                
+                const div_errores = formColección.querySelector(".error_coleccion")
+                div_errores.innerHTML = ""
+
+                errores.forEach(err => {
+                    const p = document.createElement("p")
+                    p.className = "py-2 px-5 text-center font-semibold bg-red-300/70"
+                    p.textContent = `(*)${err}`
+                    div_errores.appendChild(p)
+                })
+
+                div_errores.classList.remove("hidden")
+                return false
+            } else {
+                debugger;
+                div_content.innerHTML = ""
+                div_content.innerHTML =
+                    `<p class="p-3 text-3xl"> Se cambió de nombre exitosamente </p>
+                <div class="flex justify-center items-center text-2xl pt-2"> 
+                    <label for="btn_salir"> 
+                        <button type="button" class="cursor-pointer hover:font-bold" id="btn_salir"> Salir </button>
+                    </label>
+                </div>`
+
+                nueva_url = result.newURL
+            }
         }
 
         //Renderiza listado de colecciones en el menu de opciones de la publicación al tocar el boton para salir del div que crea una colección
         document.querySelector("#btn_salir").addEventListener("click", async () => {
             if (acción === "modificar" && sección === "userColeccion") {
-
+                debugger;
+                
+                /*
                 //Dato a enviar en la peticion POST
                 const data = {
                     nombreViejo: nombreColección,
                     nombreNuevo: _nombreNuevo,
                 }
-
+                
                 //Fetch con POST
                 const res = await fetch(formColección.action, {
                     method: "POST",
@@ -1035,11 +1107,12 @@ async function httpPostColeccion(acción = undefined, sección = undefined, form
                     body: JSON.stringify({ data })
                 })
 
-                const { newURL } = await res.json()
-                window.location.href = newURL
-
+                */
+               sessionStorage.setItem("msj", "nombre_colección_modificada")
+                window.location.href = nueva_url
             } else if (acción === "crear" && sección === "colecciones") {
 
+                sessionStorage.setItem("msj", "nueva_colección_creada")
                 const coleccion = colecciones.find(col => col.nombre_colección === data)
 
                 let a = document.createElement("a")
@@ -1092,6 +1165,7 @@ async function httpPostColeccion(acción = undefined, sección = undefined, form
 
 }
 async function httpBorrarColeccion(form_borrarColección, div_content) {
+    debugger;
     try {
         //Obtener los nombres de las colecciones con checked
         const data = []
@@ -1151,6 +1225,8 @@ async function httpBorrarColeccion(form_borrarColección, div_content) {
             })
 
             list.classList.remove("my-6")
+
+            sessionStorage.setItem("msj", "coleccion_borrada")
         } else {
 
             let btnSalir = form_borrarColección.querySelector(".salir")
@@ -1168,6 +1244,8 @@ async function httpBorrarColeccion(form_borrarColección, div_content) {
             //btnEliminar.classList.toggle("disabled:pointer-events-none", "disabled:opacity-40", "disabled:bg-gray-200", "disabled:text-gray-400", "disabled:border-gray-300", "disabled:cursor-not-allowed")
 
             btnEliminar.disabled = true
+
+            sessionStorage.setItem("msj", "coleccion_borrada")
         }
     } catch (error) {
         console.error(`Ocurrió un error inesperado ${error}`)
@@ -1406,6 +1484,7 @@ async function div_confirmarDenuncia(post, div_crearDenuncia, form_denunciarPubl
         })
 
         btn_volver.addEventListener("click", (e) => {
+            debugger;
             div_content2.classList.add("hidden")
             div_content1.classList.remove("hidden")
         })
@@ -1512,6 +1591,21 @@ function display_msj(tipo_msj, data = undefined) {
 
         div_msj.className = "mb-3 bg-red-600 px-5 py-2 font-semibold"
         div_msj.textContent = `Publicación removida de ${data.nombreColección}`
+
+    } else if (tipo_msj === "nombre_colección_modificada"){
+
+        div_msj.className = "mb-3 bg-green-600 px-5 py-2 font-semibold"
+        div_msj.textContent = "Se cambió de nombre a la colección exitosamente"
+
+    } else if (tipo_msj === "nueva_colección_creada"){
+
+        div_msj.className = "mb-3 bg-green-600 px-5 py-2 font-semibold"
+        div_msj.textContent = "Nueva colección creada exitosamente"
+
+    } else if (tipo_msj === "coleccion_borrada"){
+
+        div_msj.className = "mb-3 bg-green-600 px-5 py-2 font-semibold"
+        div_msj.textContent = "Colección/es borrada/s exitosamente"
 
     } else if (tipo_msj === "denunciaPublicaciónExistente") {
 
