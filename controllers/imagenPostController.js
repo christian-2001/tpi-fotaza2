@@ -98,7 +98,7 @@ export async function marcarInteres(req, res){
                 if(nuevoInteres && nuevoChat && interesNotificacion) msj_confirmacion = "Marcaste tu interes en la imagen, se lo notificaremos al autor" 
 
             } else {
-                if(interesHallado.estado === "inactivo"){
+                if(interesHallado.estado === "inactivo" && interesHallado.estado_acuerdo === "pendiente"){
 
                     interesHallado.estado = "activo"
                     const estadoInteresActivo = await interesHallado.save(
@@ -121,7 +121,7 @@ export async function marcarInteres(req, res){
   
                     if(estadoInteresActivo && interesNotificacion2) msj_confirmacion = "Marcaste tu interes en la imagen, se lo notificaremos al autor"
                     
-                } else if (interesHallado.estado === "activo"){
+                } else if (interesHallado.estado === "activo" && interesHallado.estado_acuerdo === "pendiente" ){
                     
                     interesHallado.estado = "inactivo"
                     const estadoInteresInactivo = await interesHallado.save(
@@ -142,8 +142,8 @@ export async function marcarInteres(req, res){
                         { transaction: t  }
                     )
 
-                    if(estadoInteresInactivo && interesNotificacion3) msj_confirmacion = "Retiraste tu interes en la imagen" 
-                }
+                    if(estadoInteresInactivo && interesNotificacion3) msj_confirmacion = "Retiraste tu interes en la imagen"
+                } 
             }
         })
 

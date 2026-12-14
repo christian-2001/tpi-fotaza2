@@ -32,7 +32,7 @@ export async function pagIndex (req, res) {
             { model: Imagen, required: true }
         ],
     })
-    console.log(posts)
+    
     //Renderiza index con contenido disponible para usuario anonimo
     if (!req.user) {
         res.render('index', {
@@ -108,8 +108,10 @@ export async function pagIndex (req, res) {
         postsDadasDeBaja.length > 0 ? eventos.push('postsDadasDeBaja') : ''
 
         // Hallar publicaciones denunciadas del autor
-        let postsDenunciados = await getpostsDenunciados(req.user.id_usuario)
+        let postsDenunciados = await getpostsDenunciados(req.user.id_usuario, "no leidas")
         postsDenunciados.length > 0 ? eventos.push('postsDenunciados') : ''
+        
+        let postsDenunciadosLeidos = await getpostsDenunciados(req.user.id_usuario, "leidas")
 
         // Hallar publicaciones con denuncias desestimadas
         let denunciasDesestimadas = await getdenunciasDesestimadas(
@@ -144,6 +146,7 @@ export async function pagIndex (req, res) {
             postsUserAuthColecciones,
             arr_motivos,
             postsDenunciados,
+            postsDenunciadosLeidos,
             postsDadasDeBaja,
             denunciasDesestimadas,
             eventos,
@@ -536,7 +539,10 @@ export async function marcarLeidas (req, res) {
     }
 }
 
-async function getpostsDenunciados (_idUsuario) {
+async function getpostsDenunciados (_idUsuario, tipo) {
+
+    const denunciasLeidas = tipo === "no leidas" ? false : true
+
     let posts = await Publicacion.findAll({
         where: {
             id_usuario: _idUsuario,
@@ -549,7 +555,7 @@ async function getpostsDenunciados (_idUsuario) {
                 as: 'DenunciaPublicación',
                 where: {
                     estado: 'pendiente',
-                    notificada: false
+                    notificada: denunciasLeidas
                 },
                 required: true,
                 include: [

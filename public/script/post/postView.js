@@ -16,6 +16,28 @@ if(form_marcarInteres){
         e.preventDefault()
         marcarInteresImagen(form_marcarInteres, btnMarcarInteres)
     })
+
+    const btn_en_negociacion = form_marcarInteres.querySelector(".btn_en_negociacion")
+    const btn_descartado = form_marcarInteres.querySelector(".btn_descartado")
+    const btn_acordado = form_marcarInteres.querySelector(".btn_acordado")
+
+    if(btn_en_negociacion){
+        btn_en_negociacion.addEventListener("click", () => {
+            display_msj("en_negociacion")
+        })
+    }
+
+    if(btn_descartado){
+        btn_descartado.addEventListener("click", () => {
+            display_msj("descartado")
+        })
+    }
+
+    if(btn_acordado){
+        btn_acordado.addEventListener("click", () => {
+            display_msj("acordado")
+        })
+    }
 }
 
 if(comment_options){
@@ -566,6 +588,15 @@ function display_msj(tipo_msj){
     } else if (tipo_msj === 'interesRetirado'){
         div_msj.className = "mb-3 bg-red-600 px-5 py-2 font-normal"
         div_msj.textContent = "Retiraste tu interés en la imagen"
+    } else if (tipo_msj === "en_negociacion"){
+        div_msj.className = "mb-3 bg-red-600 px-5 py-2 font-normal"
+        div_msj.textContent = "No puedes retirar tu interes, debes llegar a un acuerdo con el autor"
+    } else if (tipo_msj === "descartado"){
+        div_msj.className = "mb-3 bg-red-600 px-5 py-2 font-normal"
+        div_msj.textContent = "No llegaste a un acuerdo con el autor"
+    } else if (tipo_msj === "acordado"){
+        div_msj.className = "mb-3 bg-green-600 px-5 py-2 font-normal"
+        div_msj.textContent = "Ya llegaste a un acuerdo con el autor"
     }
 
     let posición_msj = document.body.querySelector('.msj')

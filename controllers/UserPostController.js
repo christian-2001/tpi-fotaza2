@@ -11,6 +11,7 @@ import { Valorizacion } from "../models/Valorizacion.js"
 import { getImagenUrl } from "../utils/cloudinaryHelper.js"
 import { Motivo } from "../models/Motivo.js"
 import { DenunciaComentario } from "../models/DenunciaComentario.js"
+import { DenunciaPublicacion } from "../models/DenunciaPublicacion.js"
 import { Notificacion } from "../models/Notificacion.js"
 
 export async function mostrarPost(req, res) {
@@ -46,10 +47,9 @@ export async function mostrarPost(req, res) {
                 id_post: id
             },
 
-            attributes: ["id_usuario"],
-
             include: [
-                { model: Usuario, required: true, attributes: ["id_usuario"] }
+                { model: Usuario, required: true, attributes: ["id_usuario"] },
+                { model: DenunciaPublicacion, as: "DenunciaPublicación" }
             ]
         })
 
@@ -126,7 +126,7 @@ export async function mostrarPost(req, res) {
                     ]
                 },
 
-                attributes: ["estado"]
+                attributes: ["estado", "estado_acuerdo"]
             })
         }
 
@@ -147,6 +147,7 @@ export async function mostrarPost(req, res) {
                 postImages: imgsMod,
                 post_id: id,
                 id_post_user: post_user.id_usuario,
+                post_user,
                 prev: img_prev,
                 next: img_next,
                 idImg,
@@ -168,6 +169,7 @@ export async function mostrarPost(req, res) {
                 postImages: imgsMod,
                 post_id: id,
                 id_post_user: post_user.id_usuario,
+                post_user,
                 idImg,
                 imgIndex: img,
                 img_index_aux: img,
