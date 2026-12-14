@@ -32,7 +32,7 @@ export async function pagIndex (req, res) {
             { model: Imagen, required: true }
         ],
     })
-    
+
     //Renderiza index con contenido disponible para usuario anonimo
     if (!req.user) {
         res.render('index', {
@@ -98,7 +98,7 @@ export async function pagIndex (req, res) {
         })
 
         let motivos = await Motivo.findAll({
-            attributes: ["nombre"]
+            attributes: ["id_motivo", "nombre"]
         })
 
         let arr_motivos = motivos.map(m => m.nombre)

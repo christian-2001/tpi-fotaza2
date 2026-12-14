@@ -1,10 +1,18 @@
-import { Publicacion } from "../models/Publicacion.js"
 import { Usuario } from "../models/Usuario.js"
-import { Etiqueta } from "../models/Etiqueta.js"
-import { Imagen } from "../models/Imagen.js"
+import { Publicacion } from "../models/Publicacion.js"
 import { Publicacion_Etiqueta } from "../models/Publicacion_Etiqueta.js"
-import { Op } from "sequelize"
-import { Imagen_Etiqueta } from "../models/Imagen_Etiqueta.js"
+import { Imagen } from "../models/Imagen.js"
+import { Imagen_Etiqueta } from '../models/Imagen_Etiqueta.js'
+import { Etiqueta } from "../models/Etiqueta.js"
+import { Favoritos } from '../models/Favoritos.js'
+import { Colección } from '../models/Colección.js'
+import { Publicacion_Favoritos } from '../models/Publicacion_Favoritos.js'
+import { Op, Sequelize } from 'sequelize'
+import { Publicacion_Colecciones } from '../models/Publicacion_Colecciones.js'
+import { Motivo } from '../models/Motivo.js'
+import { DenunciaPublicacion } from '../models/DenunciaPublicacion.js'
+import { Notificacion } from '../models/Notificacion.js'
+
 
 const ordenMap = {
     fecha_desc: [["fh_publicacion", "DESC"]],
@@ -31,16 +39,23 @@ export async function buscarPost(req, res) {
     try {
         if (imgTag) {
             const queryResult = await getImgTag(imgTag, orderClause)
-            return res.render("index", { queryResult, query: `#${imgTag}`, orden: ordenSeleccionado, postTag: "", imgTag })
+            return await cargarDatosPosts(req, res, queryResult, `#${imgTag}`, ordenSeleccionado, "", imgTag)
+            //return res.render("index", { queryResult, query: `#${imgTag}`, orden: ordenSeleccionado, postTag: "", imgTag })
         }
 
         if (postTag) {
             const queryResult = await getPostTag(postTag, orderClause)
-            return res.render("index", { queryResult, query: `#${postTag}`, orden: ordenSeleccionado, postTag, imgTag })
+            return await cargarDatosPosts(req, res, queryResult, `#${postTag}`, ordenSeleccionado, postTag, imgTag)
+            //return res.render("index", { queryResult, query: `#${postTag}`, orden: ordenSeleccionado, postTag, imgTag })
         }
 
         if (postQuery === "" && !postTag && !imgTag) {
             const queryResult = await Publicacion.findAll({
+                
+                where: {
+                    estado: "activa"
+                },
+                
                 include: [
                     { model: Usuario, required: true },
                     { model: Etiqueta, required: true },
@@ -48,17 +63,21 @@ export async function buscarPost(req, res) {
                 ],
                 order: orderClause
             })
-            return res.render("index", { queryResult, query: "", orden: ordenSeleccionado, postTag: "", imgTag: "" })
+            return await cargarDatosPosts(req, res, queryResult, "", ordenSeleccionado, "", "")
+            //return res.render("index", { queryResult, query: "", orden: ordenSeleccionado, postTag: "", imgTag: "" })
         }
 
         if (postQuery.startsWith("#")) {
             postQuery = postQuery.split("#")[1]
             const queryResult = await getPostQuery(postQuery, orderClause)
-            return res.render("index", { queryResult, query: `#${postQuery}`, orden: ordenSeleccionado, postTag: "", imgTag: "" })
+            return await cargarDatosPosts(req, res, queryResult, `#${postQuery}`, ordenSeleccionado, "", "")
+
+            //return res.render("index", { queryResult, query: `#${postQuery}`, orden: ordenSeleccionado, postTag: "", imgTag: "" })
         }
 
         const queryResult = await getPostQuery(postQuery, orderClause)
-        return res.render("index", { queryResult, query: postQuery, orden: ordenSeleccionado, postTag: "", imgTag: "" })
+        return await cargarDatosPosts(req, res, queryResult, postQuery, ordenSeleccionado, "", "")
+        //return res.render("index", { queryResult, query: postQuery, orden: ordenSeleccionado, postTag: "", imgTag: "" })
 
     } catch (error) {
         res.status(400).send(`Ocurrió un error al mostrar las publicaciones: ${error}`)
@@ -72,7 +91,8 @@ async function getPostTag(tag, order) {
             [Op.or]: [
                 { '$Etiqueta.nom_etiqueta$': { [Op.iLike]: `%${tag}%` } },
                 { '$Tags.nom_etiqueta$': { [Op.eq]: tag } }
-            ]
+            ],
+            estado: "activa"
         },
         include: [
             { model: Usuario, required: true },
@@ -101,7 +121,12 @@ async function getImgTag(img_tag, order) {
     const postIds = imagesQuery.map(post => post.Publicacion.id_post)
 
     return await Publicacion.findAll({
-        where: { id_post: { [Op.in]: postIds } },
+        where: { 
+            id_post: { 
+                [Op.in]: postIds 
+            },
+            estado: "activa" 
+        },
         include: [
             { model: Usuario, required: true },
             { model: Etiqueta, required: true },
@@ -140,7 +165,8 @@ async function getPostQuery(query, order) {
                 { '$Usuario.nombre_usuario$': { [Op.iLike]: `%${query}%` } },
                 { '$Etiqueta.nom_etiqueta$': { [Op.like]: `%${query}%` } },
                 { id_post: { [Op.in]: postIds } }
-            ]
+            ],
+            estado: "activa"
         },
         include: [
             { model: Usuario, required: true },
@@ -149,4 +175,199 @@ async function getPostQuery(query, order) {
         ],
         order
     })
+}
+
+async function cargarDatosPosts(req, res, queryResult, query, orden, postTag, imgTag){
+        
+    let eventos = [] // Valores --> "postsDenunciados", "postsDadasDeBaja", "denunciasDesestimadas"
+
+    if (req.user.estado == 'activa') {
+        //Verificar en cada publicación si el usuario autenticado lo tiene guardado como favorito
+        //Primero se verifica que el usuario esté logueado y su cuenta se encuentre activa
+
+        //Publicaciones guardadas en favoritos del usuario autenticado
+        let postsFavorito = await Publicacion_Favoritos.findAll({
+            where: {
+                id_favoritos: req.user.id_usuario
+            },
+
+            order: [['id_post', 'ASC']]
+        })
+
+        //Colecciones creadas por el usuario autenticado
+        let userColecciones = await Colección.findAll({
+            where: {
+                id_usuario: req.user.id_usuario
+            }
+        })
+
+        //Ids de las colecciones obtenidas de la consulta anterior
+        let mapidsColecciones = userColecciones.map(
+            colección => colección.id_colección
+        )
+
+        //Publicaciones guardadas en las colecciones creadas por el usuario autenticado
+        let postsColecciones = await Publicacion_Colecciones.findAll({
+            where: {
+                id_colección: {
+                    [Op.in]: mapidsColecciones
+                }
+            }
+        })
+
+        //Colecciones creadas por el usuario AUTENTICADO
+        let userAuthColecciones = await Colección.findAll({
+            where: {
+                id_usuario: req.user.id_usuario
+            }
+        })
+
+        const mapidsColecciones2 = userAuthColecciones.map(
+            colección => colección.id_colección
+        )
+
+        let postsUserAuthColecciones = await Publicacion_Colecciones.findAll({
+            where: {
+                id_colección: {
+                    [Op.in]: mapidsColecciones2
+                }
+            }
+        })
+
+        let motivos = await Motivo.findAll({
+            attributes: ["id_motivo", "nombre"]
+        })
+
+        let arr_motivos = motivos.map(m => m.nombre)
+
+        // Hallar pubicaciones del autor dadas de baja
+        let postsDadasDeBaja = await getPostsDadasDeBaja(req.user.id_usuario)
+        postsDadasDeBaja.length > 0 ? eventos.push('postsDadasDeBaja') : ''
+
+        // Hallar publicaciones denunciadas del autor
+        let postsDenunciados = await getpostsDenunciados(req.user.id_usuario, "no leidas")
+        postsDenunciados.length > 0 ? eventos.push('postsDenunciados') : ''
+        
+        // Hallar publicaciones denunciadas NOTIFICADAS del autor
+        let postsDenunciadosLeidos = await getpostsDenunciados(req.user.id_usuario, "leidas")
+
+        // Hallar publicaciones con denuncias desestimadas
+        let denunciasDesestimadas = await getdenunciasDesestimadas(
+            req.user.id_usuario
+        )
+        denunciasDesestimadas.length > 0
+            ? eventos.push('denunciasDesestimadas')
+            : ''
+        
+        //Obtener notificaciones del usuario en sesión
+        const notificaciones = await Notificacion.findAll({
+            where: {
+                id_usuario_destinatario: req.user.id_usuario
+            }
+        })
+
+        //Extraer notificaciones no leidas
+        const notificacionesNuevas = notificaciones.filter(n => !n.notificacion_leida)
+        
+        res.render('index', {
+            posts: queryResult,
+            contenido: "publicación",
+            queryResult,
+            orden,
+            postTag,
+            imgTag,
+            query,
+            postsFavorito,
+            userColecciones,
+            userAuthColecciones,
+            postsColecciones,
+            postsUserAuthColecciones,
+            arr_motivos,
+            postsDenunciados,
+            postsDenunciadosLeidos,
+            postsDadasDeBaja,
+            denunciasDesestimadas,
+            eventos,
+            notificacionesNuevas
+        })
+    } else if (req.user.estado === 'inactiva') {
+        res.render('cuentaInhabilitada')
+    }
+}
+
+async function getPostsDadasDeBaja(_idUsuario) {
+    const result = await Publicacion.findAll({
+        where: {
+            estado: 'inactiva',
+            baja_notificada: false,
+            id_usuario: _idUsuario,
+            tipo_usuario_baja: "validador"
+        }
+    })
+
+    return result
+}
+
+async function getpostsDenunciados (_idUsuario, tipo) {
+
+    const denunciasLeidas = tipo === "no leidas" ? false : true
+
+    let posts = await Publicacion.findAll({
+        where: {
+            id_usuario: _idUsuario,
+            estado: 'activa'
+        },
+
+        include: [
+            {
+                model: DenunciaPublicacion,
+                as: 'DenunciaPublicación',
+                where: {
+                    estado: 'pendiente',
+                    notificada: denunciasLeidas
+                },
+                required: true,
+                include: [
+                    {
+                        model: Motivo
+                    }
+                ],
+                order: [['fh_denuncia', 'DESC']]
+            }
+        ]
+    })
+
+    const postsDenunciados = posts.map(p => ({
+        titulo: p.titulo,
+        denuncia: p.DenunciaPublicación.map(info => ({
+            motivo: info.Motivo.nombre,
+            descripción: info.descripción
+        }))
+    }))
+
+    return postsDenunciados
+}
+
+async function getdenunciasDesestimadas (_idUsuario) {
+    const result = await Publicacion.findAll({
+        where: {
+            id_usuario: _idUsuario,
+            estado: 'activa'
+        },
+        attributes: ['titulo'],
+
+        include: [
+            {
+                model: DenunciaPublicacion,
+                as: 'DenunciaPublicación',
+                where: {
+                    estado: 'desestimada',
+                    desestimacion_notificada: false
+                },
+                required: true
+            }
+        ]
+    })
+
+    return result
 }

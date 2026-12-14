@@ -753,8 +753,6 @@ async function getNotificaciones(_idUsuario){
                 as: "valorizacion_notificacion"
             }
         ],
-
-        logging: console.log,
         
         order: [["fecha_notificacion", "DESC"]]
     })

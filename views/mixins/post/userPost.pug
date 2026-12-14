@@ -51,7 +51,6 @@ mixin postForm(accion)
                         each imagen in mapPublicacion.Imagens
                             - const estadoInteres = imagen.Interes.length > 0 && (imagen.Interes.some(imgInteres => (imgInteres.estado === "activo" || imgInteres.estado === "en_negociacion")))
 
-                            - console.log(imagen.copyright)
                             div(class="div_img_container flex flex-col", id=imagen.nombre_img)
                                 input(type="hidden", name="idImagen", value=imagen.id_img)
                                 .imagen(class="relative")

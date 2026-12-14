@@ -1,4 +1,4 @@
-mixin formularioDenuncia(contenido = undefined)
+mixin formularioDenuncia(contenido = undefined, arr_motivos)
     - const esPublicacion = contenido === "publicación"
     - const ruta = esPublicacion ? "/denuncias/publicacion/denunciarPublicacion" : "/denuncias/comentario/denunciarComentario"
     - const nombreForm = esPublicacion ? "form_denunciarPublicacion" : "form_denunciarComentario"
@@ -8,8 +8,9 @@ mixin formularioDenuncia(contenido = undefined)
                 div(class="div_motivo")
                     label(class="text-lg mb-[5px]") Elija el motivo de su denuncia
                         select(class="block border w-100" name="motivo" id="motivo")
-                            each m in arr_motivos
-                                option(value=m)=m
+                            if arr_motivos && arr_motivos.length > 0
+                                each m in arr_motivos
+                                    option(value=m)=m
                         
                 div(class="div_descripcion mt-4")
                     label(class="text-lg mb-[5px]") Describa su denuncia
