@@ -107,6 +107,9 @@ mixin homePostsMixin(posts, userSession, esFavorito, postsFavorito, userAuthCole
                                 each val2 in val.Etiqueta
                                     label(for=`${val2.nom_etiqueta}`)
                                         button(type="submit" name="etiqueta" id="etiqueta" value=`${val2.nom_etiqueta}` class="cursor-pointer hover:text-blue-500/50 font-bold text-blue-600 mr-[3px]") ##{val2.nom_etiqueta} 
+                                each o in ordenesActivos
+                                    input(type="hidden" name="orden" id="orden" value=o)
+
                     else
                         p Etiquetas: Ninguna
                 .post_imagenes(class="bg-gray-400 border-[1px] border-gray-400/50")

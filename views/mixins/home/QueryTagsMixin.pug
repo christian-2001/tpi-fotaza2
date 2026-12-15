@@ -3,8 +3,6 @@ include ./homePostsMixin.pug
 mixin tagsQuery(queryResult = undefined, posts, userSession = undefined, esFavorito = undefined, postsFavorito = undefined, userAuthColecciones = undefined, postsDenunciados = undefined, postsDenunciadosLeidos = undefined)
     
     div(class="flex justify-center mt- mb-6")
-        a(href="/subirPost")
-            button(type="button" class="bg-white text-[20px] mt-5 px-3 py-1 hover:bg-orange-400 hover:font-bold hover:text-white border-1 border-gray-400 cursor-pointer") Crear publicación
 
     div(class="flex justify-center text-[35px] font-bold")
         p Resultados de Busqueda:

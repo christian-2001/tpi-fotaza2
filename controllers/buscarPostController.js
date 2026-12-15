@@ -7,46 +7,72 @@ import { Etiqueta } from "../models/Etiqueta.js"
 import { Favoritos } from '../models/Favoritos.js'
 import { Colección } from '../models/Colección.js'
 import { Publicacion_Favoritos } from '../models/Publicacion_Favoritos.js'
-import { Op, Sequelize } from 'sequelize'
+import { Op, literal, Sequelize } from 'sequelize'
 import { Publicacion_Colecciones } from '../models/Publicacion_Colecciones.js'
 import { Motivo } from '../models/Motivo.js'
 import { DenunciaPublicacion } from '../models/DenunciaPublicacion.js'
 import { Notificacion } from '../models/Notificacion.js'
 
 
+const MIN_VOTOS = 5
+
+const SQL_PROMEDIO = `(
+    SELECT COALESCE(AVG(v.puntaje), 0)
+    FROM valorizacion v
+    JOIN imagen i ON i.id_img = v.id_img
+    WHERE i.id_post = "Publicacion"."id_post"
+    )`
+    
+const SQL_VOTOS = `(
+    SELECT COUNT(*)
+    FROM valorizacion v
+    JOIN imagen i ON i.id_img = v.id_img
+    WHERE i.id_post = "Publicacion"."id_post"
+)`
+        
 const ordenMap = {
     fecha_desc: [["fh_publicacion", "DESC"]],
     fecha_asc: [["fh_publicacion", "ASC"]],
     titulo_asc: [["titulo", "ASC"]],
     titulo_desc: [["titulo", "DESC"]],
     usuario_asc: [[Usuario, "nombre_usuario", "ASC"]],
+    mejor_valorado: [[literal(SQL_PROMEDIO), "DESC"], [literal(SQL_VOTOS), "DESC"]],
+    mas_votado: [[literal(SQL_VOTOS), "DESC"], [literal(SQL_PROMEDIO), "DESC"]],
+}
+
+function prioridadRanking(ordenSeleccionado) {
+    if (ordenSeleccionado.includes("mejor_valorado") || ordenSeleccionado.includes("mas_votado")) {
+        return [[ literal(`CASE WHEN ${SQL_VOTOS} >= ${MIN_VOTOS} THEN 0 ELSE 1 END`), "ASC" ]]
+    }
+    return []
 }
 
 export async function buscarPost(req, res) {
-
+    
     let postTag = req.query.etiqueta ? req.query.etiqueta : ""
     let imgTag = req.query.img_etiqueta ? req.query.img_etiqueta : ""
     let postQuery = req.query.buscador ? req.query.buscador.trim() : ""
-
-    const ordenSeleccionado = req.query.orden
+ 
+    let ordenSeleccionado = req.query.orden
         ? (Array.isArray(req.query.orden) ? req.query.orden : [req.query.orden])
         : []
-
-    const orderClause = ordenSeleccionado
-        .filter(o => ordenMap[o])
-        .flatMap(o => ordenMap[o])
-
+ 
+    const orderClause = [
+        ...prioridadRanking(ordenSeleccionado),
+        ...ordenSeleccionado
+            .filter(o => ordenMap[o])
+            .flatMap(o => ordenMap[o]),
+    ]
+   
     try {
         if (imgTag) {
             const queryResult = await getImgTag(imgTag, orderClause)
             return await cargarDatosPosts(req, res, queryResult, `#${imgTag}`, ordenSeleccionado, "", imgTag)
-            //return res.render("index", { queryResult, query: `#${imgTag}`, orden: ordenSeleccionado, postTag: "", imgTag })
         }
 
         if (postTag) {
             const queryResult = await getPostTag(postTag, orderClause)
             return await cargarDatosPosts(req, res, queryResult, `#${postTag}`, ordenSeleccionado, postTag, imgTag)
-            //return res.render("index", { queryResult, query: `#${postTag}`, orden: ordenSeleccionado, postTag, imgTag })
         }
 
         if (postQuery === "" && !postTag && !imgTag) {
@@ -58,26 +84,23 @@ export async function buscarPost(req, res) {
                 
                 include: [
                     { model: Usuario, required: true },
-                    { model: Etiqueta, required: true },
+                    { model: Etiqueta, required: false },
                     { model: Imagen, required: true },
                 ],
+
                 order: orderClause
             })
             return await cargarDatosPosts(req, res, queryResult, "", ordenSeleccionado, "", "")
-            //return res.render("index", { queryResult, query: "", orden: ordenSeleccionado, postTag: "", imgTag: "" })
         }
 
         if (postQuery.startsWith("#")) {
             postQuery = postQuery.split("#")[1]
             const queryResult = await getPostQuery(postQuery, orderClause)
             return await cargarDatosPosts(req, res, queryResult, `#${postQuery}`, ordenSeleccionado, "", "")
-
-            //return res.render("index", { queryResult, query: `#${postQuery}`, orden: ordenSeleccionado, postTag: "", imgTag: "" })
         }
 
         const queryResult = await getPostQuery(postQuery, orderClause)
         return await cargarDatosPosts(req, res, queryResult, postQuery, ordenSeleccionado, "", "")
-        //return res.render("index", { queryResult, query: postQuery, orden: ordenSeleccionado, postTag: "", imgTag: "" })
 
     } catch (error) {
         res.status(400).send(`Ocurrió un error al mostrar las publicaciones: ${error}`)
@@ -92,7 +115,7 @@ async function getPostTag(tag, order) {
                 { '$Etiqueta.nom_etiqueta$': { [Op.iLike]: `%${tag}%` } },
                 { '$Tags.nom_etiqueta$': { [Op.eq]: tag } }
             ],
-            estado: "activa"
+            estado: "activa",
         },
         include: [
             { model: Usuario, required: true },
@@ -100,6 +123,7 @@ async function getPostTag(tag, order) {
             { model: Imagen, required: true },
             { model: Etiqueta, as: "Tags", required: true }
         ],
+
         order
     })
 }
@@ -166,22 +190,23 @@ async function getPostQuery(query, order) {
                 { '$Etiqueta.nom_etiqueta$': { [Op.like]: `%${query}%` } },
                 { id_post: { [Op.in]: postIds } }
             ],
-            estado: "activa"
+            estado: "activa",
         },
         include: [
             { model: Usuario, required: true },
-            { model: Etiqueta, required: true },
+            { model: Etiqueta, required: false },
             { model: Imagen, required: true },
         ],
+
         order
     })
 }
-
+//Mostrar publicaciones con filtros aplicados
 async function cargarDatosPosts(req, res, queryResult, query, orden, postTag, imgTag){
         
     let eventos = [] // Valores --> "postsDenunciados", "postsDadasDeBaja", "denunciasDesestimadas"
 
-    if (req.user.estado == 'activa') {
+    if (req.user && req.user.estado == 'activa') {
         //Verificar en cada publicación si el usuario autenticado lo tiene guardado como favorito
         //Primero se verifica que el usuario esté logueado y su cuenta se encuentre activa
 
@@ -290,8 +315,18 @@ async function cargarDatosPosts(req, res, queryResult, query, orden, postTag, im
             eventos,
             notificacionesNuevas
         })
-    } else if (req.user.estado === 'inactiva') {
+    } else if (req.user && req.user.estado === 'inactiva') {
         res.render('cuentaInhabilitada')
+    } else {
+        res.render('index', {
+            posts: queryResult,
+            contenido: "publicación",
+            queryResult,
+            orden,
+            postTag,
+            imgTag,
+            query,
+        })
     }
 }
 

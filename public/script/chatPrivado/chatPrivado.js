@@ -164,7 +164,7 @@ async function buscarMensajesNuevos(){
             })
         }
         
-        if(!estadoInteres === "activo"){
+        if(estadoInteres === "inactivo"){
             desactivarBotones(msj_textArea, btn_enviarMensaje)
             return
         }

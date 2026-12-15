@@ -36,6 +36,8 @@ Imagen.init(
             allowNull: true
         },
 
+        /*
+        IGNORAR!!
         cant_votaciones: {
             type: DataTypes.INTEGER,
             defaultValue: 0
@@ -50,7 +52,7 @@ Imagen.init(
             type: DataTypes.DOUBLE,
             defaultValue: 0
         },
-
+        */
         id_post: {
             type: DataTypes.INTEGER,
             references: {

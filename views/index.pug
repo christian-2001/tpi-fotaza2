@@ -11,28 +11,67 @@ block metadata
     title Inicio
 
 block content
+    - 
+        const busqueda = query || ''
+
+        // Parámetro base: según qué se esté buscando
+        const baseParams = postTag ? `etiqueta=${encodeURIComponent(postTag)}`
+            : imgTag ? `img_etiqueta=${encodeURIComponent(imgTag)}`
+            : `buscador=${encodeURIComponent(busqueda)}`
+
+        // Siempre un array, venga como string, array o undefined
+        const ordenesActivos = [].concat(orden || [])
+
+        const estaActivo = (o) => ordenesActivos.includes(o)
+
+        // Selección única: elegir uno reemplaza al anterior, clic en el activo lo quita
+        const buildUrl = (o) => {
+            const nuevoOrden = estaActivo(o) ? [] : [o]
+            const ordenParams = nuevoOrden.map(x => `orden=${x}`).join('&')
+            return `/buscar?${baseParams}${ordenParams ? '&' + ordenParams : ''}`
+        }
+
+        const opcionesOrden = [
+            { valor: 'fecha_desc',     texto: 'Más recientes' },
+            { valor: 'fecha_asc',      texto: 'Más antiguos' },
+            { valor: 'titulo_asc',     texto: 'Título A-Z' },
+            { valor: 'titulo_desc',    texto: 'Título Z-A' },
+            { valor: 'usuario_asc',    texto: 'Usuario A-Z' },
+            { valor: 'mejor_valorado', texto: 'Más valorado' },
+            { valor: 'mas_votado',     texto: 'Más votado' }
+        ]
+
+        const claseBase = 'border-1 px-4 py-1 cursor-pointer'
+        const claseActivo = `${claseBase} bg-orange-300 border-orange-400 font-semibold`
+        const claseInactivo = `${claseBase} bg-white border-gray-400 hover:bg-orange-100`
+        
     +home(query)
 
     if userSession    
         +formularioDenuncia("publicación", arr_motivos)
-    - const queryStr = query || ""
-    - const params = postTag ? `etiqueta=${postTag}` : imgTag ? `img_etiqueta=${imgTag}` : `buscador=${queryStr}`
-    - const ordenArr = Array.isArray(orden) ? orden : (orden ? [orden] : [])
-    - const toggleOrden = (o) => { const arr = ordenArr.includes(o) ? ordenArr.filter(x => x !== o) : [...ordenArr, o]; return arr.length ? arr.map(x => `orden=${x}`).join('&') : '' }
-    - const buildUrl = (o) => { const t = toggleOrden(o); return `/buscar?${params}${t ? '&' + t : ''}` }
+
     - let esFavorito
 
     div(class="flex justify-center gap-2 mt-6 flex-wrap")
-        a(href=buildUrl('fecha_desc'))
-            button(type="button" class=ordenArr.includes('fecha_desc') ? "bg-orange-300 border-1 border-orange-400 px-4 py-1 font-semibold cursor-pointer" : "bg-white border-1 border-gray-400 px-4 py-1 hover:bg-orange-100 cursor-pointer") Más recientes
-        a(href=buildUrl('fecha_asc'))
-            button(type="button" class=ordenArr.includes('fecha_asc') ? "bg-orange-300 border-1 border-orange-400 px-4 py-1 font-semibold cursor-pointer" : "bg-white border-1 border-gray-400 px-4 py-1 hover:bg-orange-100 cursor-pointer") Más antiguos
-        a(href=buildUrl('titulo_asc'))
-            button(type="button" class=ordenArr.includes('titulo_asc') ? "bg-orange-300 border-1 border-orange-400 px-4 py-1 font-semibold cursor-pointer" : "bg-white border-1 border-gray-400 px-4 py-1 hover:bg-orange-100 cursor-pointer") Título A-Z
-        a(href=buildUrl('titulo_desc'))
-            button(type="button" class=ordenArr.includes('titulo_desc') ? "bg-orange-300 border-1 border-orange-400 px-4 py-1 font-semibold cursor-pointer" : "bg-white border-1 border-gray-400 px-4 py-1 hover:bg-orange-100 cursor-pointer") Título Z-A
-        a(href=buildUrl('usuario_asc'))
-            button(type="button" class=ordenArr.includes('usuario_asc') ? "bg-orange-300 border-1 border-orange-400 px-4 py-1 font-semibold cursor-pointer" : "bg-white border-1 border-gray-400 px-4 py-1 hover:bg-orange-100 cursor-pointer") Usuario A-Z
+        each opcion in opcionesOrden
+            a(href=buildUrl(opcion.valor) class=estaActivo(opcion.valor) ? claseActivo : claseInactivo)= opcion.texto
+
+    //-
+        div(class="flex justify-center gap-2 mt-6 flex-wrap")
+            a(href=buildUrl('fecha_desc'))
+                button(type="button" class=ordenArr.includes('fecha_desc') ? "bg-orange-300 border-1 border-orange-400 px-4 py-1 font-semibold cursor-pointer" : "bg-white border-1 border-gray-400 px-4 py-1 hover:bg-orange-100 cursor-pointer") Más recientes
+            a(href=buildUrl('fecha_asc'))
+                button(type="button" class=ordenArr.includes('fecha_asc') ? "bg-orange-300 border-1 border-orange-400 px-4 py-1 font-semibold cursor-pointer" : "bg-white border-1 border-gray-400 px-4 py-1 hover:bg-orange-100 cursor-pointer") Más antiguos
+            a(href=buildUrl('titulo_asc'))
+                button(type="button" class=ordenArr.includes('titulo_asc') ? "bg-orange-300 border-1 border-orange-400 px-4 py-1 font-semibold cursor-pointer" : "bg-white border-1 border-gray-400 px-4 py-1 hover:bg-orange-100 cursor-pointer") Título A-Z
+            a(href=buildUrl('titulo_desc'))
+                button(type="button" class=ordenArr.includes('titulo_desc') ? "bg-orange-300 border-1 border-orange-400 px-4 py-1 font-semibold cursor-pointer" : "bg-white border-1 border-gray-400 px-4 py-1 hover:bg-orange-100 cursor-pointer") Título Z-A
+            a(href=buildUrl('usuario_asc'))
+                button(type="button" class=ordenArr.includes('usuario_asc') ? "bg-orange-300 border-1 border-orange-400 px-4 py-1 font-semibold cursor-pointer" : "bg-white border-1 border-gray-400 px-4 py-1 hover:bg-orange-100 cursor-pointer") Usuario A-Z
+            a(href=buildUrl('mejor_valorado'))
+                button(type="button" class=ordenArr.includes('mejor_valorado') ? "bg-orange-300 border-1 border-orange-400 px-4 py-1 font-semibold cursor-pointer" : "bg-white border-1 border-gray-400 px-4 py-1 hover:bg-orange-100 cursor-pointer") Más valorado
+            a(href=buildUrl('mas_votado'))
+                button(type="button" class=ordenArr.includes('mas_votado') ? "bg-orange-300 border-1 border-orange-400 px-4 py-1 font-semibold cursor-pointer" : "bg-white border-1 border-gray-400 px-4 py-1 hover:bg-orange-100 cursor-pointer") Más votado
 
     if queryResult
         +tagsQuery(queryResult, posts, userSession, esFavorito, postsFavorito, userAuthColecciones, postsDenunciados, postsDenunciadosLeidos)
