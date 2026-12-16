@@ -11,8 +11,9 @@ mixin home(query = undefined)
                         .buscador(class="ml-56 items-center")
                             input(class="bg-white text-[20px] p-2 mr-10 w-xl rounded-md focus:outline-orange-300" type="text" name="buscador" id="buscador" value=(query || "")) 
                           
-                            each o in ordenesActivos
-                                input(type="hidden" name="orden" value=o)
+                            if ordenesActivos
+                                each o in ordenesActivos
+                                    input(type="hidden" name="orden" value=o)
 
                             button#btn_buscador(type="submit" class="bg-white py-2 px-8 text-[20px] rounded-md hover:bg-amber-400") Buscar
                 .user(class="flex gap-5 items-center")
@@ -20,14 +21,15 @@ mixin home(query = undefined)
                         a(href=`/usuarioPerfil/posts` class="py-2 hover:font-bold") 
                             p= userSession.user_name
 
-                        div(class="relative px-2 py-2")
-                            if notificacionesNuevas && notificacionesNuevas.length > 0
-                                div(class="absolute bg-green-600 rounded-4xl w-5 right-0 top-0 text-center text-white font-bold")
-                                    p(class="text-[11px] py-[1px]")=notificacionesNuevas.length
-                            
-                            div(class="hover:font-bold")
-                                a(href=`/usuarioPerfil/${userSession.id}/notificaciones`)
-                                    p Notificaciones
+                        if userSession.rol === "usuario"
+                            div(class="relative px-2 py-2")
+                                if notificacionesNuevas && notificacionesNuevas.length > 0
+                                    div(class="absolute bg-green-600 rounded-4xl w-5 right-0 top-0 text-center text-white font-bold")
+                                        p(class="text-[11px] py-[1px]")=notificacionesNuevas.length
+                                
+                                div(class="hover:font-bold")
+                                    a(href=`/usuarioPerfil/${userSession.id}/notificaciones`)
+                                        p Notificaciones
 
                         form(action="/cerrarSesion", method="post") 
                             button(type="submit" class="bg-white px-6 py-1 hover:bg-red-500 hover:text-white cursor-pointer") Cerrar Sesión

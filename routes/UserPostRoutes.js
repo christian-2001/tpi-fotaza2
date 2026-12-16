@@ -13,6 +13,6 @@ router.post("/:id_post/imagen/:id_img/cerrarComentarios", cerrarComentarios)
 
 router.get("/:id_post/:img_index/:id_comentario/verificarComentarioDenunciado", verificarComentarioDenunciado)
 
-router.post("/denuncias/comentario/denunciarComentario", denunciarComentario)
+router.post("/:id_post/denuncias/comentario/denunciarComentario", denunciarComentario)
 
 export default router

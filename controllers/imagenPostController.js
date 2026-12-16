@@ -98,7 +98,7 @@ export async function marcarInteres(req, res){
                 if(nuevoInteres && nuevoChat && interesNotificacion) msj_confirmacion = "Marcaste tu interes en la imagen, se lo notificaremos al autor" 
 
             } else {
-                if(interesHallado.estado === "inactivo" && interesHallado.estado_acuerdo === "pendiente"){
+                if(interesHallado.estado === "finalizado" && interesHallado.estado_acuerdo === "pendiente"){
 
                     interesHallado.estado = "activo"
                     const estadoInteresActivo = await interesHallado.save(
@@ -123,7 +123,7 @@ export async function marcarInteres(req, res){
                     
                 } else if (interesHallado.estado === "activo" && interesHallado.estado_acuerdo === "pendiente" ){
                     
-                    interesHallado.estado = "inactivo"
+                    interesHallado.estado = "finalizado"
                     const estadoInteresInactivo = await interesHallado.save(
                         { transaction: t }
                     )

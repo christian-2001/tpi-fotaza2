@@ -13,7 +13,6 @@ let posición_msj = document.body.querySelector(".msj")
 const form = document.forms[0]
 
 const div_img_container_edit = document.querySelectorAll(".div_img_container")
-console.log(div_img_container_edit)
 for (const imgEdit of div_img_container_edit){
 
     let btnQuitarImagen = imgEdit.querySelector("button")
@@ -58,7 +57,7 @@ function manejarImagenes(files, event) {
         //img.file = file
         //------------------------ Aplicamos estilos al contenedor de imagenes ------------------------
         img_preview.classList.toggle("p-2")
-        img_preview.classList.replace("hidden", "static")
+        img_preview.classList.replace("hidden", "block")
         //------------------------ Aplicamos estilos al contenedor de imagenes ------------------------
 
         img.className = "w-full"
@@ -108,7 +107,7 @@ function manejarImagenes(files, event) {
 
         label_licencia.className = "font-bold"
         label_licencia.for = "checkbox_licencia"
-        label_licencia.textContent = "Licencia(Copyright)"
+        label_licencia.textContent = "Copyright"
 
         div_checkLabel_texto_personalizado.className = "item_texto_personalizado flex gap-2"
         check_texto_personalizado.type = "checkbox"
@@ -119,7 +118,7 @@ function manejarImagenes(files, event) {
 
         labelCheck_texto_personalizado.for = "check_texto_personalizado"
         labelCheck_texto_personalizado.className = "font-bold text-gray-400"
-        labelCheck_texto_personalizado.textContent = 'Texto Personalizado (hasta 25 caracteres) (Si usted deja la casilla vacía, se generará la marca de agua con el texto "fotaza2" por defecto)'
+        labelCheck_texto_personalizado.textContent = 'Texto Personalizado (hasta 25 caracteres) (Si usted deja la casilla vacía o no llena el siguiente campo, se generará la marca de agua con el texto "fotaza2" por defecto)'
 
         label_inputText_texto_personalizado.for = "inputText_texto_personalizado"
 
@@ -128,7 +127,8 @@ function manejarImagenes(files, event) {
         inputText_texto_personalizado.id = "inputText_texto_personalizado"
         inputText_texto_personalizado.name = "inputText_texto_personalizado"
         inputText_texto_personalizado.className = "border px-1 mt-3 disabled:opacity-40 disabled:bg-gray-400 disabled:cursor-not-allowed disabled:border-none w-full"
-        inputText_texto_personalizado.placeholder = "Ingrese un texto para la marca de agua"
+        inputText_texto_personalizado.placeholder = "Ingrese un texto para la marca de agua (Maximo 25 caracteres)"
+        inputText_texto_personalizado.title = "Ingrese un texto para la marca de agua (Maximo 25 caracteres)"
 
         //============================================= LICENCIA Y TEXTO PERSONALIZADO ===========================================================================
         /*
@@ -204,8 +204,10 @@ function manejarImagenes(files, event) {
 
         renderizarImagenes(img, file)
     }
-    preview_text.classList.replace("hidden", "block")
-    preview_text.textContent = "Vista previa:"
+    if(preview_text){
+        preview_text.classList.replace("hidden", "block")
+        preview_text.textContent = "Vista previa:"
+    }
 
 
 }
@@ -222,11 +224,12 @@ function renderizarImagenes(img, file) {
 }
 
 function quitarImagen(div) {
+    
     const div_img_container = document.getElementById(div)
     img_preview.removeChild(div_img_container)
     if (!img_preview.hasChildNodes()) {
         preview_text.innerHTML = ""
-        img_preview.classList.remove("static")
+        img_preview.classList.remove("block")
         img_preview.classList.toggle("hidden")
 
         preview_text.classList.remove("block")
@@ -236,20 +239,15 @@ function quitarImagen(div) {
 
 function enviarFormulario(event) {
     event.preventDefault()
-    console.log("FORMULARIO")
     
-
-
     const idPost = parseInt(document.querySelector("input").id)
     const titulo = document.getElementById("titulo").value
     const descripcion = document.getElementById("descripcion").value
     const imagenes = []
     let postEtiquetas = document.getElementById("etiquetas").value.trim()
     postEtiquetas = postEtiquetas.split(" ")
-    console.log(idPost)
     if (img_preview.hasChildNodes()) {
         for (let a of img_preview.children) {
-
             const inputIdImg = a.querySelector('input[name="idImagen"]')
 
             const name = a.id
@@ -285,9 +283,12 @@ function enviarFormulario(event) {
                 
                 //Obtener valor contenido en el input
                 input = input.value
-
-                if (checkLicencia && !checkTextoPersonalizado) {
-                    input = "fotaza2"
+                if (checkLicencia) {
+                    if(!checkTextoPersonalizado || input === ""){
+                        console.log("campo vacio en texto personalizado")
+                        input = "fotaza2"
+                        console.log(input)
+                    }
                 }
             }
 
@@ -337,7 +338,7 @@ function enviarFormulario(event) {
                 window.location.assign("/")
             })
             .catch((err) => {
-                
+                console.log("Error")
                 const div_errores = document.querySelector(".erroresPost")
                 const lista = div_errores.querySelector("ul")
                 lista.innerHTML = ""

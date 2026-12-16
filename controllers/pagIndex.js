@@ -31,6 +31,8 @@ export async function pagIndex (req, res) {
             { model: Etiqueta },
             { model: Imagen, required: true }
         ],
+
+        order: [["id_usuario", "DESC"]]
     })
 
     //Renderiza index con contenido disponible para usuario anonimo

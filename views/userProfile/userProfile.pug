@@ -39,10 +39,10 @@ block content
                 div(class="text-center mt-3")
                     if yaEsSeguido
                         form(action=`/usuarioPerfil/dejar-de-seguir/${usuario.id_usuario}/posts`, method="post")
-                            button(type="submit" class="bg-red-700 hover:bg-red-800 text-violet-50 font-semibold px-5 py-1.5") Dejar de seguir
+                            button(type="submit" class="bg-red-700 hover:bg-red-800 text-violet-50 font-semibold px-5 py-1.5 cursor-pointer") Dejar de seguir
                     else
                         form(action=`/usuarioPerfil/seguir/${usuario.id_usuario}/posts`, method="post")
-                            button(type="submit" class="bg-green-700 hover:bg-green-800 text-violet-50 font-semibold px-5 py-1.5") Seguir
+                            button(type="submit" class="bg-green-700 hover:bg-green-800 text-violet-50 font-semibold px-5 py-1.5 cursor-pointer") Seguir
             
             .descripcion(class="bg-blue-200 grid grid-cols-1 gap-x-8 gap-y-2 p-3 mx-auto w-fit mt-5 font-medium")
                 p Nombre: #{perfilDescripción.nombre}
@@ -62,25 +62,25 @@ block content
             .user_content_options(class="flex flex-row justify-center items-center gap-4 mt-5 mx-5 border-b-1 text-[15px]")
             
                 a(href=`/usuarioPerfil/${idPerfil}/posts`)
-                    button(type="button" class=(sección == "posts") ? "posts bg-orange-300 border-b-2 cursor-pointer hover:font-bold px-3 py-1" : "posts cursor-pointer hover:font-bold ") Publicaciones (#{posts.length})
+                    button(type="button" class=(sección == "posts") ? "posts bg-orange-300 border-b-2 cursor-pointer hover:font-bold px-3 py-1" : "posts cursor-pointer hover:font-bold ") Publicaciones 
                 a(href=`/usuarioPerfil/${idPerfil}/followers`)
-                    button(type="button" class=(sección == "followers") ? "followers bg-orange-300 border-b-2 cursor-pointer hover:font-bold px-3 py-1" : "followers cursor-pointer hover:font-bold") Seguidores (#{seguidores.length})
+                    button(type="button" class=(sección == "followers") ? "followers bg-orange-300 border-b-2 cursor-pointer hover:font-bold px-3 py-1" : "followers cursor-pointer hover:font-bold") Seguidores
                 a(href=`/usuarioPerfil/${idPerfil}/following`)
-                    button(type="button" class=(sección == "following") ? "following bg-orange-300 border-b-2 cursor-pointer hover:font-bold px-3 py-1" : "following cursor-pointer hover:font-bold") Siguiendo (#{seguidos.length})
+                    button(type="button" class=(sección == "following") ? "following bg-orange-300 border-b-2 cursor-pointer hover:font-bold px-3 py-1" : "following cursor-pointer hover:font-bold") Siguiendo 
                 a(href=`/usuarioPerfil/${idPerfil}/colecciones`)
-                    button(type="button" class=(sección == "colecciones") ? "colecciones bg-orange-300 border-b-2 cursor-pointer hover:font-bold px-5 py-1" : "colecciones cursor-pointer hover:font-bold") Colecciones (#{userColecciones.length})
+                    button(type="button" class=(sección == "colecciones") ? "colecciones bg-orange-300 border-b-2 cursor-pointer hover:font-bold px-5 py-1" : "colecciones cursor-pointer hover:font-bold") Colecciones
 
                 if esDueño
                     a(href=`/usuarioPerfil/${idPerfil}/favoritos`)
-                        button(type="button" class=(sección == "favoritos") ? "favoritos bg-orange-300 border-b-2 cursor-pointer hover:font-bold px-3 py-1" : "favoritos cursor-pointer hover:font-bold") Favoritos (#{favoritos.length})
+                        button(type="button" class=(sección == "favoritos") ? "favoritos bg-orange-300 border-b-2 cursor-pointer hover:font-bold px-3 py-1" : "favoritos cursor-pointer hover:font-bold") Favoritos
                     a(href=`/usuarioPerfil/${idPerfil}/postsFollowing`)
-                        button(type="button" class=(sección == "postsFollowing") ? "favoritos bg-orange-300 border-b-2 cursor-pointer hover:font-bold px-3 py-1" : "favoritos cursor-pointer hover:font-bold") Publicaciones de usuarios que sigo (#{postsFollowing.length})
+                        button(type="button" class=(sección == "postsFollowing") ? "favoritos bg-orange-300 border-b-2 cursor-pointer hover:font-bold px-3 py-1" : "favoritos cursor-pointer hover:font-bold") Publicaciones de usuarios que sigo
                     a(href=`/usuarioPerfil/${idPerfil}/comentariosDenunciados`)
-                        button(type="button" class=(sección == "comentariosDenunciados") ? "favoritos bg-orange-300 border-b-2 cursor-pointer hover:font-bold px-3 py-1" : "favoritos cursor-pointer hover:font-bold") Comentarios denunciados (#{displayComentarios.length})
+                        button(type="button" class=(sección == "comentariosDenunciados") ? "favoritos bg-orange-300 border-b-2 cursor-pointer hover:font-bold px-3 py-1" : "favoritos cursor-pointer hover:font-bold") Comentarios denunciados
                     a(href=`/usuarioPerfil/${idPerfil}/notificaciones`)
                         button(type="button" class=(sección == "notificaciones") ? "notificaciones bg-orange-300 border-b-2 cursor-pointer hover:font-bold px-5 py-1" : "notificaciones cursor-pointer hover:font-bold")= notificacionesNuevas.length > 0 ? `Notificaciones (${notificacionesNuevas.length})` : "Notificaciones"
                     a(href=`/usuarioPerfil/${idPerfil}/interesados`)
-                        button(type="button" class=(sección == "interesados") ? "interesados bg-orange-300 border-b-2 cursor-pointer hover:font-bold px-5 py-1" : "interesados cursor-pointer hover:font-bold") Interesados
+                        button(type="button" class=(sección == "interesados") ? "interesados bg-orange-300 border-b-2 cursor-pointer hover:font-bold px-5 py-1" : "interesados cursor-pointer hover:font-bold") Interesados/Intereses
 
             
             .user_content
@@ -111,9 +111,9 @@ block content
                 //- ==================== FOLLOWERS ====================
                 else if sección == "followers"
                     if esDueño
-                        p(class="text-center text-[2rem] my-5 font-medium") Tus seguidores
+                        p(class="text-center text-[2rem] my-5 font-medium") Tus seguidores (#{seguidores.length})
                     else
-                        p(class="text-center text-[2rem] my-5 font-medium") Sus seguidores
+                        p(class="text-center text-[2rem] my-5 font-medium") Sus seguidores (#{seguidores.length})
 
                     div(class="bg-violet-100 py-8")
                         .seguidor(class="bg-violet-200 max-w-md mx-auto")
@@ -149,9 +149,9 @@ block content
                 //- ==================== FOLLOWING ====================
                 else if sección == "following"
                     if esDueño
-                        p(class="text-center text-[2rem] my-5 font-medium") Usuarios a quienes seguís
+                        p(class="text-center text-[2rem] my-5 font-medium") Usuarios a quienes seguís (#{seguidos.length})
                     else
-                        p(class="text-center text-[2rem] my-5 font-medium") Usuarios a quienes sigue #{usuario.nombre_usuario}
+                        p(class="text-center text-[2rem] my-5 font-medium") Usuarios a quienes sigue #[span(class="text-indigo-600") #{usuario.nombre_usuario}] (#{seguidos.length})
 
                     div(class="bg-violet-100 py-8")
                         .seguidos(class="bg-violet-200 max-w-md mx-auto")
@@ -212,7 +212,8 @@ block content
                                                 h4(class="font-bold text-lg") Nombre de la imagen: #{denuncia.Comentario.Imagen.nombre_img}
                                                 h1(class="font-semibold") Nombre de la publicacion: #{denuncia.Comentario.Imagen.Publicacion.titulo}
                                                 p(class="font-bold text-lg text-center mt-1") Comentario
-                                                p(class="text-base wrap-anywhere overflow-y-auto max-h-35 scrollbar-thin scrollbar-thumb-orange-600 scrollbar-track-orange-100 h-fit") #{denuncia.Comentario.texto}
+                                                div(class="bg-blue-200 rounded-[1vw] mb-5 pl-3 pr-4 pt-2 pb-4 w-fit text-base font-semibold wrap-anywhere overflow-y-auto max-h-35 scrollbar-thin scrollbar-thumb-orange-600 scrollbar-track-orange-100 h-fit")
+                                                    p #{denuncia.Comentario.texto}
                                             
                                             div(class="flex justify-center items-center")
                                                 a(href=`/usuarioPerfil/denuncias/comentario/mostrarDenuncias/${denuncia.Comentario.id_comentario}`)
@@ -249,7 +250,8 @@ block content
                                                 label(for="borrarColeccion")
                                                     button(class="text-center cursor-pointer" id="borrarColeccion") Borrar Colección/es                       
                         else
-                            p(class="text-center text-[2rem] my-5 font-medium") No tienes colecciones 
+                            p(class="text-center text-[2rem] my-5 font-medium")=(esDueño ? "No tienes colecciones" : "Este usuario no tiene colecciones") 
+                            
                             if esDueño
                                 div(class="flex justify-center")
                                     div(class="grid grid-cols-1 items-center gap-2")

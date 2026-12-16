@@ -129,13 +129,14 @@ export async function mostrarPost(req, res) {
                 attributes: ["estado", "estado_acuerdo"]
             })
         }
-
+        
         let motivos = await Motivo.findAll({
             attributes: ["nombre"]
         })
 
+        const usuario_en_sesion = usuarioSesion ? true : false
+
         let arr_motivos = motivos.map(m => m.nombre)
-                
 
         if (img > 0 && img < (imgsMod.length - 1)) {
             const img_prev = img - 1
@@ -144,6 +145,7 @@ export async function mostrarPost(req, res) {
             res.render("./post/postView", {
                 esAutor,
                 nombreUsuario,
+                usuario_en_sesion, 
                 postImages: imgsMod,
                 post_id: id,
                 id_post_user: post_user.id_usuario,
@@ -155,7 +157,7 @@ export async function mostrarPost(req, res) {
                 img_index_aux: img,
                 cant_valorizaciones: cant,
                 prom_valorizacion,
-                miValorizacion,
+                miValorizacion: miValorizacion ? miValorizacion.puntaje : 0,
                 img_tags,
                 estadoInteres,
                 comments: img_coments,
@@ -166,6 +168,7 @@ export async function mostrarPost(req, res) {
             res.render("./post/postView", {
                 esAutor,
                 nombreUsuario,
+                usuario_en_sesion,
                 postImages: imgsMod,
                 post_id: id,
                 id_post_user: post_user.id_usuario,
@@ -175,7 +178,7 @@ export async function mostrarPost(req, res) {
                 img_index_aux: img,
                 cant_valorizaciones: cant,
                 prom_valorizacion,
-                miValorizacion,
+                miValorizacion: miValorizacion ? miValorizacion.puntaje : 0,
                 img_tags,
                 estadoInteres,
                 comments: img_coments,
@@ -312,7 +315,12 @@ export async function actualizarImgPost(req, res) {
             })
 
             //Envio de datos con res.json que contiene el nuevo comentario y el nombre del usuario en sesion quien lo comentó
-            res.json({ comment_text: nuevo_comentario.texto, nombre_usuario: nombreUsuario_session })
+            res.json({ 
+                comment_text: nuevo_comentario.texto, 
+                nombre_usuario: nombreUsuario_session,
+                idComentario: nuevo_comentario.id_comentario,
+                idUsuarioComentario: nuevo_comentario.id_usuario 
+            })
         }
     } catch (error) {
         res.status(400).send(`Error al valorizar una imagen o crear y enviar un mensaje a la imagen de la publicacion ${error}`)
@@ -351,6 +359,7 @@ export async function verificarComentarioDenunciado(req, res){
 }
 
 export async function denunciarComentario(req, res){
+    
     const { motivo, descripción } = req.body.data
     let { _id_comentario } = req.body.data
     _id_comentario = parseInt(_id_comentario)

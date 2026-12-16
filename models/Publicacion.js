@@ -25,7 +25,7 @@ Publicacion.init(
 
         descripcion: {
             type: DataTypes.TEXT,
-            defaultValue: "Ninguna"
+            defaultValue: "Esta publicación no cuenta con una descripción"
         },
 
         id_usuario: {

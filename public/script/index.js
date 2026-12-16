@@ -1458,7 +1458,7 @@ async function marcarLeidas (mensajes, form_marcarLeidas) {
                 arr_posts2.push(post.textContent.split('(')[0].trim())
             )
         }
-
+        
         if (i.querySelector('.msj_denunciasDesestimadas')) {
             const posts3 = i
                 .querySelector('.msj_denunciasDesestimadas')

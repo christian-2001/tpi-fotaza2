@@ -12,7 +12,7 @@ mixin renderPosts(sección, postsSección, esFavorito, guardada, esDueño, posts
                             - let tieneInteres
                             - let estaDenunciada 
                             
-                            if post.id_usuario === userSession.id
+                            if post.id_usuario === userSession.id && sección === "posts"
                                 - tieneInteres = post.Imagens.some(img => img.Interes.some(imgInteres => (imgInteres.estado === "activo" || imgInteres.estado === "en_negociacion")))
                                 if postsDenunciados.length > 0
                                     - estaDenunciada = postsDenunciados.some(pd => pd.id_post === post.id_post)

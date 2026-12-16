@@ -8,7 +8,7 @@ let div_interesados = document.querySelector(".listado_interesados")
 let div_mis_intereses = document.querySelector(".listado_mis_intereses")
 let posición_msj = document.body.querySelector(".msj")
 let pag_body = document.querySelector("body")
-debugger;
+
 const msj = sessionStorage.getItem("msj")
 const objResult = JSON.parse(sessionStorage.getItem("objResult"))
 
@@ -802,7 +802,7 @@ async function vista_borrar_coleccion() {
         <path d="M19 12H5" />
         <path d="M12 19l-7-7 7-7" />
     </svg>`
-    debugger;
+    
     let form_borrarColección = document.createElement("form")
     form_borrarColección.action = window.location.href
     form_borrarColección.method = "post"
@@ -923,7 +923,7 @@ async function vista_borrar_coleccion() {
     div_content.appendChild(form_borrarColección)
 
     flecha.addEventListener("click", () => {
-        debugger;
+        
         window.location.assign(window.location.pathname);
         //pag_body.removeChild(div)
     })
@@ -1040,7 +1040,7 @@ async function httpPostColeccion(acción = undefined, sección = undefined, form
             }
 
         } else if (acción === "modificar") {
-            debugger;
+            
             //Fetch con POST
             data = formColección.querySelector("#nuevo_nombreColeccion").value
             
@@ -1071,7 +1071,7 @@ async function httpPostColeccion(acción = undefined, sección = undefined, form
                 div_errores.classList.remove("hidden")
                 return false
             } else {
-                debugger;
+                
                 div_content.innerHTML = ""
                 div_content.innerHTML =
                     `<p class="p-3 text-3xl"> Se cambió de nombre exitosamente </p>
@@ -1088,7 +1088,7 @@ async function httpPostColeccion(acción = undefined, sección = undefined, form
         //Renderiza listado de colecciones en el menu de opciones de la publicación al tocar el boton para salir del div que crea una colección
         document.querySelector("#btn_salir").addEventListener("click", async () => {
             if (acción === "modificar" && sección === "userColeccion") {
-                debugger;
+                
                 
                 /*
                 //Dato a enviar en la peticion POST
@@ -1165,7 +1165,7 @@ async function httpPostColeccion(acción = undefined, sección = undefined, form
 
 }
 async function httpBorrarColeccion(form_borrarColección, div_content) {
-    debugger;
+    
     try {
         //Obtener los nombres de las colecciones con checked
         const data = []
@@ -1484,7 +1484,7 @@ async function div_confirmarDenuncia(post, div_crearDenuncia, form_denunciarPubl
         })
 
         btn_volver.addEventListener("click", (e) => {
-            debugger;
+            
             div_content2.classList.add("hidden")
             div_content1.classList.remove("hidden")
         })

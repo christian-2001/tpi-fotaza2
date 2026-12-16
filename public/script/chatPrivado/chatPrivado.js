@@ -19,6 +19,7 @@ if(formAcordado && btnAcordado && div_confirmarAccion){
 
 document.addEventListener("DOMContentLoaded", () => {
     if(divMensajes.querySelectorAll(".mensajeUsuario").length > 0){
+        
         actualizarChat()
     }
 })
@@ -30,7 +31,7 @@ form_mensaje.addEventListener("submit", (e) => {
 })
 
 async function enviarMensaje(form_mensaje, divMensajes){
-
+    
     const textArea = form_mensaje.querySelector("textarea")
     const textAreaContent = textArea.value.trim()
 
@@ -121,6 +122,7 @@ async function marcarEstado(form, div){
 }
 
 async function buscarMensajesNuevos(){
+    
     const id_interes = document.querySelector('input[type="hidden"]').id
     const div_mensajes = document.querySelector(".mensajes")
     let id_ultimo_mensaje = div_mensajes.lastChild.querySelector("input").id
@@ -164,17 +166,20 @@ async function buscarMensajesNuevos(){
             })
         }
         
-        if(estadoInteres === "inactivo"){
+        if(estadoInteres === "finalizado"){
+            debugger;
             desactivarBotones(msj_textArea, btn_enviarMensaje)
             return
         }
     } catch (error) {
         console.error("Error al cargar mensajes obtenidos:", error);
     }
+    
     actualizarChat()
 }
 
 async function actualizarChat(){
+    
     temporizador = setTimeout(buscarMensajesNuevos, 5000) 
 }
 

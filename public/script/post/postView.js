@@ -1,4 +1,4 @@
-const post_comments = document.querySelectorAll(".comentario_usuario")
+let post_comments = document.querySelectorAll(".comentario_usuario")
 let comment_options = document.querySelectorAll(".comment_options")
 const post_content = document.querySelector(".post_content")
 const text_valorizacion = document.querySelector(".text_valorizacion p")
@@ -10,6 +10,7 @@ const prom_valorizacion = document.querySelector(".prom_valorizacion")
 const form_marcarInteres = document.forms["marcarInteres"]
 const btnMarcarInteres = document.querySelector("#btnMarcarInteres")
 const div_crearDenuncia_comentario = document.querySelector(".div_crearDenuncia")
+console.log(div_crearDenuncia_comentario)
 
 if(form_marcarInteres){
     form_marcarInteres.addEventListener("submit", (e) => {
@@ -123,6 +124,16 @@ async function subirComentario() {
         path_tag.setAttribute("fill", "#4f46e5")
         path_tag.setAttribute("d", "M9.5 13a1.5 1.5 0 1 1-3 0a1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0a1.5 1.5 0 0 1 3 0m0-5a1.5 1.5 0 1 1-3 0a1.5 1.5 0 0 1 3 0")
 
+        const input_idComentario = document.createElement("input")
+        input_idComentario.type = "hidden"
+        input_idComentario.id = newComment.idComentario
+        input_idComentario.name = "idComentario"
+
+        const input_idUsuarioComentario = document.createElement("input")
+        input_idUsuarioComentario.type = "hidden"
+        input_idUsuarioComentario.id = newComment.idUsuarioComentario
+        input_idComentario.name = "idUsuarioComentario"
+
         const h1_nombre_usuario = document.createElement("h1")
         h1_nombre_usuario.className = "nombre_usuario font-bold"
         h1_nombre_usuario.textContent = newComment.nombre_usuario
@@ -134,12 +145,19 @@ async function subirComentario() {
         svg_tag.appendChild(path_tag)
         div_comment_options.appendChild(svg_tag)
         div_comentario_usuario.appendChild(div_comment_options)
+        div_comentario_usuario.appendChild(input_idComentario)
+        div_comentario_usuario.appendChild(input_idUsuarioComentario)
         div_comentario_usuario.appendChild(h1_nombre_usuario)
         div_comentario_usuario.appendChild(h1_texto)
         div_comments_content.appendChild(div_comentario_usuario)
-
+        
         //Actualizamos las opciones disponibles en todos los comentarios incluyendo el nuevo
         comment_options = document.querySelectorAll(".comment_options")
+
+        const new_post_comments = document.querySelectorAll(".comentario_usuario")
+
+        post_comments = new_post_comments
+
         denunciarComentario_option()
 
 
@@ -337,6 +355,7 @@ for(const c of post_comments){
 //Funcion que despliega opciones disponibles para todos los comentarios(de momento denuncia) NO SE TENDRÁ EN CUENTA PARA LA ENTREGA PARCIAL 
 
 function denunciarComentario_option() {
+    
     for (const c of post_comments) {
 
         let div_btnDenuncia
@@ -347,17 +366,35 @@ function denunciarComentario_option() {
         const comment_options = c.querySelector(".comment_options")
         const svgItem = c.querySelector("svg")
         const front_nombreUsuario = c.querySelector(".nombre_usuario").textContent.trim()
+        const idUsuarioPost = parseInt(document.querySelector(".img_content").querySelector('input[name="idUsuarioImagen"]').value)
+        const idUsuarioComentario = parseInt(c.querySelector('input[name="idUsuarioComentario"]').id)
+        console.log(idUsuarioComentario)
+        console.log(idUsuarioPost)
+        console.log(id_comentario)
+
         svgItem.addEventListener("click", () => {
 
             //Si el nombre del usuario en sesion es igual al del autor de la imagen quien escribió el comentario, Bloquea el boton para denunciar el comentario
-            if(front_nombreUsuario !== back_nombreUsuario){
+            /*if((front_nombreUsuario !== back_nombreUsuario ) && usuario_en_sesion){
                 crear_btnDenuncia(div_btnDenuncia, comment_options, id_comentario, c)
-            }
+            } else {
+                if(front_nombreUsuario === back_nombreUsuario){
+
+                    display_msj("denuncia_a_si_mismo")
+
+                } else if (!usuario_en_sesion){
+
+                    display_msj("usuario_anonimo_detectado")
+
+                }
+            }*/
+
+            crear_btnDenuncia(div_btnDenuncia, comment_options, id_comentario, c, front_nombreUsuario, idUsuarioPost, idUsuarioComentario)
         })
     }
 }
 
-function crear_btnDenuncia(div_btnDenuncia, comment_options, id_comentario, c){
+function crear_btnDenuncia(div_btnDenuncia, comment_options, id_comentario, c, front_nombreUsuario, idUsuarioPost, idUsuarioComentario){
 
     let post_img_url = document.querySelector(".img_content").querySelector('input[type="hidden"]').id
     form_action_url = `/post/${post_img_url}/${id_comentario}/verificarComentarioDenunciado`
@@ -380,7 +417,16 @@ function crear_btnDenuncia(div_btnDenuncia, comment_options, id_comentario, c){
         form.addEventListener("submit", (e) => {
             e.preventDefault()
 
-            verificarComentario(form, c, id_comentario)
+
+           if((front_nombreUsuario === back_nombreUsuario)){
+                display_msj("denuncia_a_si_mismo")
+            } else if (!usuario_en_sesion){
+                display_msj("usuario_anonimo_detectado")
+            } else if (idUsuarioPost === idUsuarioComentario){
+                display_msj("comentario_autor")
+            } else {
+                verificarComentario(form, c, id_comentario)
+            }
         })
 
         comment_options.appendChild(div_btnDenuncia)
@@ -516,7 +562,7 @@ async function denunciarComentario(comentario, form_denunciarComentario, div_cre
         descripción: descripcionDenuncia,
         _id_comentario: id_comentario
     }
-
+    
     try {
         const res = await fetch(form_denunciarComentario.action, {
             method: 'POST',
@@ -582,6 +628,15 @@ function display_msj(tipo_msj){
     } else if (tipo_msj === 'denunciaComentarioExistente') {
         div_msj.className = 'mb-3 bg-red-600 px-5 py-2 font-bold'
         div_msj.textContent = 'Ya denunciaste este comentario'
+    } else if (tipo_msj === "denuncia_a_si_mismo"){
+        div_msj.className = 'mb-3 bg-red-600 px-5 py-2 font-bold'
+        div_msj.textContent = 'No puedes denunciar tu propio comentario'
+    } else if (tipo_msj === "usuario_anonimo_detectado"){
+        div_msj.className = 'mb-3 bg-red-600 px-5 py-2 font-bold'
+        div_msj.textContent = 'Debes iniciar sesion para denunciar un comentario'
+    } else if (tipo_msj === "comentario_autor"){
+        div_msj.className = 'mb-3 bg-red-600 px-5 py-2 font-bold'
+        div_msj.textContent = 'No se puede denunciar un comentario del propio autor'
     } else if (tipo_msj === 'interesMarcado'){
         div_msj.className = "mb-3 bg-green-600 px-5 py-2 font-normal"
         div_msj.textContent = "Marcaste tu interés en la imagen, se lo notificaremos al autor"        
